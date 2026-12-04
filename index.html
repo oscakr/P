@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="description" content="Diseño integral de red 3D navegable para la Unidad Educativa Maandrake — Colegio Privado de Educación Básica y Media.">
+<meta property="og:title" content="Unidad Educativa Maandrake · Diseño de Red 3D">
+<meta property="og:description" content="Maqueta 3D interactiva, segmentación VLAN, Firewall/ACL, QoS, Dual WAN y respaldo eléctrico.">
+<meta name="theme-color" content="#0b4fd1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b4fd1'/%3E%3Ccircle cx='32' cy='18' r='7' fill='white'/%3E%3Ccircle cx='16' cy='46' r='7' fill='white'/%3E%3Ccircle cx='48' cy='46' r='7' fill='white'/%3E%3Cpath d='M32 18L16 46M32 18L48 46M16 46H48' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+<title>Unidad Educativa Maandrake · Diseño de Red 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f9;--card:#ffffff;--ink:#0f172a;--ink2:#475569;--ink3:#94a3b8;--line:#e2e8f0;--blue:#0b4fd1;--blue2:#e8eefc;--pink:#e11d74;--gold:#b8902b;--ok:#059669;--mid:#d97706;--no:#dc2626;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{display:flex;align-items:center;gap:16px;padding:12px 20px;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.brand .kicker{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:600}
+.brand h1{margin:2px 0 0;font-size:19px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.brand h1 span{color:var(--blue)}
+#tabs{display:flex;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+.gtab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:12.5px;font-weight:600;color:var(--ink2);transition:.15s}
+.gtab i{display:inline-block;width:9px;height:9px;border-radius:50%}
+.gtab:hover{border-color:#cbd5e1;color:var(--ink)}
+.gtab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.gtab.on i{background:#fff !important}
+.btn-ghost{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:700;white-space:nowrap;color:var(--blue);border-color:#c7d8fa;background:#f5f8ff}
+.btn-ghost:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+main{display:grid;grid-template-columns:1fr 445px;flex:1;min-height:0}
+@media (min-width:981px){body{height:100vh;overflow:hidden;display:flex;flex-direction:column}}
+#viewer{position:relative;overflow:hidden;background:linear-gradient(#eef2f8,#e5eaf2)}
+#cv{position:absolute;inset:0}
+#cv canvas{display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.rl{position:absolute;transform:translate(-50%,-50%);font-size:11.5px;font-weight:700;color:#1e293b;background:rgba(255,255,255,.88);padding:3px 8px;border-radius:7px;white-space:nowrap;box-shadow:0 1px 4px rgba(15,23,42,.1)}
+.rl.big{font-size:12px;letter-spacing:.1em;background:var(--ink);color:#fff}
+.dl{position:absolute;transform:translate(-50%,-130%);font-size:10.5px;font-weight:600;color:#fff;background:rgba(15,23,42,.85);padding:2px 7px;border-radius:6px;white-space:nowrap}
+.dl i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:0}
+.vtop{position:absolute;left:14px;top:14px;display:flex;gap:8px;flex-wrap:wrap;z-index:5}
+.seg{display:flex;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:transparent;padding:7px 12px;border-radius:9px;font-size:13px;font-weight:600;color:var(--ink2)}
+.seg button.on{background:var(--ink);color:#fff}
+.layers{position:absolute;left:14px;bottom:14px;right:14px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;z-index:5;padding-bottom:2px}
+.layers::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600;color:var(--ink3);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.chip i{width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.35}
+.chip.on{color:var(--ink)}
+.chip.on i{opacity:1}
+.goto{position:absolute;right:14px;top:14px;z-index:5}
+.goto select{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23475569' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;border-radius:10px;padding:8px 28px 8px 12px;font:600 13px Inter,sans-serif;color:var(--ink);max-width:210px}
+#card{position:absolute;right:14px;top:62px;width:320px;max-width:calc(100% - 28px);background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 16px;box-shadow:0 12px 32px rgba(15,23,42,.14);z-index:8}
+#card.hidden{display:none}
+#card .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:20px;color:var(--ink3)}
+#card h3{margin:0 24px 6px 0;font-size:15.5px;letter-spacing:-.01em}
+#card p{margin:8px 0 0;font-size:12.8px;line-height:1.5;color:var(--ink2)}
+#card .meta{display:flex;gap:6px;flex-wrap:wrap}
+#card ul{margin:8px 0 0;padding:0;list-style:none;font-size:12px;color:var(--ink2)}
+#card li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
+#card li b{color:var(--ink);font-weight:600;white-space:nowrap}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--bg);color:var(--ink2)}
+.badge.plano{background:#e8f5ef;color:#047857}.badge.diagrama{background:#fef3e2;color:#b45309}.badge.inferido{background:#f1f5f9;color:#64748b}.badge.nota{background:#eef2ff;color:#4338ca}
+.badge.ok{background:#e8f5ef;color:#047857}.badge.deny{background:#fde8e8;color:#dc2626}.badge.warn{background:#fde8ee;color:#be123c}
+.ficha{width:100%;border-collapse:collapse;font-size:12.5px}
+.ficha th{text-align:left;padding:7px 6px;border-bottom:2px solid var(--line);font-size:11px;text-transform:uppercase;color:var(--ink2)}
+.ficha td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.ficha td:first-child{font-weight:700;color:var(--ink)}
+.ficha.kv td:first-child{width:35%}
+.ficha.kv td:last-child{color:var(--ink2)}
+.qos-bar{margin:8px 0 12px}
+.qos-row{margin-bottom:9px}
+.qos-hd{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:4px}
+.qos-hd small{font-weight:500;color:var(--ink2)}
+.qos-track{height:8px;background:var(--bg);border-radius:999px;overflow:hidden}
+.qos-fill{height:100%;border-radius:999px}
+#joy{position:absolute;left:22px;bottom:62px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9);backdrop-filter:blur(8px);display:none;z-index:6;touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:var(--ink);opacity:.85}
+#cross{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;display:none;pointer-events:none;z-index:4}
+#cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000}
+#cross:before{left:6px;top:0;width:2px;height:14px}#cross:after{top:6px;left:0;height:2px;width:14px}
+#hint{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);background:rgba(15,23,42,.82);color:#fff;font-size:12px;font-weight:500;padding:7px 12px;border-radius:9px;white-space:nowrap;pointer-events:none;transition:opacity .6s;z-index:4;opacity:0}
+#panel{background:var(--card);border-left:1px solid var(--line);overflow-y:auto;display:flex;flex-direction:column}
+.ghead{padding:18px 22px 12px}
+.gnum{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.ghead h2{margin:4px 0 2px;font-size:22px;letter-spacing:-.025em;font-weight:800}
+.ghead p{margin:0;color:var(--ink2);font-size:13px}
+.ptabs{display:flex;gap:2px;padding:0 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2;overflow-x:auto;scrollbar-width:none}
+.ptabs::-webkit-scrollbar{display:none}
+.ptabs button{border:0;background:none;padding:11px 9px;font-size:12.5px;font-weight:600;color:var(--ink3);border-bottom:2px solid transparent;white-space:nowrap}
+.ptabs button.on{color:var(--ink);border-bottom-color:var(--blue)}
+#pbody{padding:16px 22px 40px;font-size:13.5px;line-height:1.55}
+#pbody h4{margin:20px 0 8px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+#pbody h4:first-child{margin-top:0}
+blockquote{margin:0;padding:14px 16px;background:var(--bg);border-radius:12px;font-size:13.5px;line-height:1.6;color:#334155;position:relative}
+blockquote:before{content:"“";position:absolute;left:10px;top:-6px;font-size:40px;color:var(--blue);opacity:.35;font-weight:800}
+.reqlist{margin:0;padding:0;list-style:none;counter-reset:r}
+.reqlist li{counter-increment:r;padding:8px 0 8px 32px;position:relative;border-bottom:1px solid var(--line);font-weight:500}
+.reqlist li:before{content:counter(r);position:absolute;left:0;top:8px;width:22px;height:22px;border-radius:50%;background:var(--blue2);color:var(--blue);font-size:12px;font-weight:700;display:grid;place-items:center}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--bg);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:21px;font-weight:800;letter-spacing:-.02em}
+.stat span{font-size:11.5px;color:var(--ink2)}
+.stat.w{grid-column:span 2}
+.inv{margin:0;padding:0;list-style:none}
+.inv li{display:flex;align-items:center;gap:10px;padding:7px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
+.inv li:hover{background:var(--bg)}
+.inv .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:10.5px;font-weight:800;color:#fff;flex:none}
+.inv .nm{flex:1;font-size:12.5px;font-weight:600;min-width:0}
+.inv .nm small{display:block;font-weight:500;color:var(--ink3);font-size:11px}
+.leg{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:12px;color:var(--ink2)}
+.leg span{display:flex;align-items:center;gap:8px}
+.leg i{width:18px;height:4px;border-radius:2px;flex:none}
+.note{font-size:12.5px;color:var(--ink2);background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:9px 12px;margin-top:12px}
+.note.ok{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.req{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.req .h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;font-weight:700;font-size:13px}
+.req p{margin:5px 0 0;font-size:12.5px;color:var(--ink2)}
+.st{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.st.si{background:#e8f5ef;color:var(--ok)}.st.parcial{background:#fef3e2;color:var(--mid)}.st.no{background:#fde8e8;color:var(--no)}
+.blist{margin:0;padding:0;list-style:none}
+.blist li{padding:7px 0 7px 22px;position:relative;font-size:13px;border-bottom:1px solid var(--line)}
+.blist li:before{position:absolute;left:0;top:7px;font-weight:800}
+.blist.f li:before{content:"✓";color:var(--ok)}
+.blist.m li:before{content:"→";color:var(--blue)}
+.blist.q li:before{content:"?";color:var(--pink)}
+.copy{margin-top:16px;width:100%;border:0;background:var(--ink);color:#fff;border-radius:12px;padding:11px;font-weight:700;font-size:13.5px}
+.topo svg{width:100%;height:auto;display:block;background:var(--bg);border-radius:14px}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:18px;max-width:860px;width:100%;max-height:92vh;overflow:auto;padding:22px 24px;position:relative}
+.mbox .x{position:absolute;right:14px;top:10px;border:0;background:none;font-size:26px;color:var(--ink3)}
+.mbox h3{margin:0 0 4px;font-size:20px;letter-spacing:-.02em}
+.mbox .sub{color:var(--ink2);font-size:13px;margin-bottom:14px}
+table.cmp{width:100%;border-collapse:collapse;font-size:13px}
+table.cmp th,table.cmp td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+table.cmp th{font-size:11.5px;color:var(--ink2);text-transform:uppercase}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;margin-right:6px}
+.dot.d2{background:var(--ok)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;opacity:0;transition:.3s;z-index:60;pointer-events:none}
+.toast.on{opacity:1}
+@media (max-width:980px){
+  .top{flex-wrap:wrap;gap:10px;padding:10px 14px}
+  .brand h1{font-size:17px}
+  #tabs{order:3;flex-basis:100%}
+  .top .btn-ghost{margin-left:auto}
+  main{display:block;height:auto}
+  #viewer{height:64vh;min-height:380px}
+  #panel{border-left:0;border-top:1px solid var(--line)}
+  #card{top:auto;bottom:56px;right:10px;left:10px;width:auto}
+  .goto select{max-width:150px}
+  .seg button{padding:7px 10px}
+  #hint{bottom:auto;top:62px;white-space:normal;text-align:center;width:max-content;max-width:88%}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="kicker" id="kick">Ingeniería · Proyecto de Comunicaciones</div>
+    <h1>Unidad Educativa <span>Maandrake</span></h1>
+  </div>
+  <nav id="tabs"></nav>
+  <button class="btn-ghost" id="btnComp">Rúbrica 8/8 · Resumen</button>
+</header>
+<main>
+  <section id="viewer">
+    <div id="cv"></div>
+    <div id="labels"></div>
+    <div class="vtop"><div class="seg" id="modes">
+      <button data-m="orbit" class="on">Maqueta</button><button data-m="plan">Planta</button><button data-m="walk">Recorrido</button>
+    </div></div>
+    <div class="goto"><select id="goto"></select></div>
+    <div class="layers" id="layers"></div>
+    <div id="card" class="hidden"></div>
+    <div id="joy"><div id="knob"></div></div>
+    <div id="cross"></div>
+    <div id="hint"></div>
+  </section>
+  <aside id="panel">
+    <div class="ghead"><div class="gnum" id="gnum"></div><h2 id="gname"></h2><p id="ggiro"></p></div>
+    <div class="ptabs" id="ptabs"></div>
+    <div id="pbody"></div>
+  </aside>
+</main>
+<div class="modal" id="mComp"><div class="mbox"><button class="x" data-close>×</button><div id="compBody"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="js/three.min.js"></script>
+<script src="js/OrbitControls.js"></script>
+<script>
+const PAGE = {
+  kicker: 'Ingeniería · Proyecto de Comunicaciones · Diseño de Red',
+  title: 'Unidad Educativa Maandrake · Diseño de Red 3D',
+};
+
+const VLANC = {
+  10: '#1d4ed8', // Dirección y Control de Estudios
+  20: '#059669', // Sala de Profesores (Wi-Fi 802.1X)
+  30: '#d97706', // Laboratorio de Computación (20 PCs)
+  40: '#7c3aed', // Biblioteca Wi-Fi Estudiantes
+  50: '#0891b2', // Servidores Críticos (Notas + Plataforma LMS)
+};
+
+// Generar las 20 estaciones del Laboratorio (4 filas × 5 columnas dentro de x:18..30, z:0..12)
+const LAB_PCS = [];
+const LAB_CABLES = [];
+const labCols = [19.8, 21.8, 23.8, 25.8, 27.8];
+const labRows = [1.8, 4.4, 7.0, 9.6];
+let pcIdx = 1;
+labRows.forEach((z, ri) => {
+  labCols.forEach((x, ci) => {
+    const id = 'lab' + pcIdx;
+    LAB_PCS.push({
+      id, t: 'pc', x, z, r: 0, vlan: 30,
+      n: 'PC Lab ' + pcIdx,
+      d: 'Estación estudiantil de informática (VLAN 30 · 192.168.30.' + (10 + pcIdx) + '). Cable Cat 6 UTP al Switch de Acceso 24p con Port Security (MAC) y ACL que bloquea acceso a Dirección y Sistema de Notas.',
+      src: 'plano'
+    });
+    // Trazado limpio por canaleta de fila hacia el Switch de Acceso del Laboratorio (18.35, 5.5)
+    LAB_CABLES.push({
+      n: 'Switch Lab → PC Lab ' + pcIdx + ' (Cat 6)',
+      p: [[18.35, 5.5], [18.55, z - 0.55], [x, z - 0.55], [x, z]],
+      v: 30, src: 'plano'
+    });
+    pcIdx++;
+  });
+});
+
+// 6 estaciones de Dirección y Control de Estudios (x:0..11, z:0..8)
+const DIR_PCS = [
+  { id: 'dir1', x: 2.0, z: 2.0, r: 0, n: 'PC Dirección 1 (Dirección General)', ip: '192.168.10.11' },
+  { id: 'dir2', x: 5.0, z: 2.0, r: 0, n: 'PC Dirección 2 (Subdirección)', ip: '192.168.10.12' },
+  { id: 'dir3', x: 8.0, z: 2.0, r: 0, n: 'PC Control de Estudios 1 (Notas)', ip: '192.168.10.13' },
+  { id: 'dir4', x: 2.0, z: 5.5, r: 180, n: 'PC Control de Estudios 2 (Inscripciones)', ip: '192.168.10.14' },
+  { id: 'dir5', x: 5.0, z: 5.5, r: 180, n: 'PC Administración 1 (Caja / Mensualidades)', ip: '192.168.10.15' },
+  { id: 'dir6', x: 8.0, z: 5.5, r: 180, n: 'PC Administración 2 (Contabilidad)', ip: '192.168.10.16' },
+].map(d => ({
+  id: d.id, t: 'pc', x: d.x, z: d.z, r: d.r, vlan: 10, n: d.n,
+  d: 'Estación administrativa 100 % cableada (VLAN 10 · ' + d.ip + '). Acceso autorizado al Sistema de Notas (192.168.50.10), pagos y Plataforma LMS con prioridad crítica en QoS. Sin exposición inalámbrica.',
+  src: 'plano'
+}));
+
+const DIR_CABLES = DIR_PCS.map(d => ({
+  n: 'Switch Core → ' + d.n + ' (Cat 6)',
+  p: [[14.9, 2.0], [11.2, 1.0], [d.x, 1.0], [d.x, d.z]],
+  v: 10, src: 'plano'
+}));
+
+// 10 dispositivos de docentes en Sala de Profesores (6 laptops + 4 tablets por Wi-Fi 6 · VLAN 20)
+const DOC_DEVS = [
+  { id: 'doc1', t: 'laptop', x: 2.7, z: 14.5, r: 90, n: 'Laptop Docente 1' },
+  { id: 'doc2', t: 'laptop', x: 2.7, z: 16.5, r: 90, n: 'Laptop Docente 2' },
+  { id: 'doc3', t: 'laptop', x: 2.7, z: 18.5, r: 90, n: 'Laptop Docente 3' },
+  { id: 'doc4', t: 'laptop', x: 4.3, z: 14.5, r: -90, n: 'Laptop Docente 4' },
+  { id: 'doc5', t: 'laptop', x: 7.2, z: 14.5, r: 90, n: 'Laptop Docente 5' },
+  { id: 'doc6', t: 'laptop', x: 7.2, z: 16.5, r: 90, n: 'Laptop Docente 6' },
+  { id: 'doc7', t: 'tablet', x: 4.3, z: 17.5, n: 'Tablet Docente 1' },
+  { id: 'doc8', t: 'tablet', x: 7.2, z: 18.8, n: 'Tablet Docente 2' },
+  { id: 'doc9', t: 'tablet', x: 8.8, z: 15.2, n: 'Tablet Docente 3' },
+  { id: 'doc10', t: 'tablet', x: 8.8, z: 17.8, n: 'Tablet Docente 4' },
+].map((d, i) => ({
+  ...d, vlan: 20,
+  d: 'Dispositivo docente conectado por Wi-Fi 6 al AP Sala de Profesores (SSID Maandrake-Docentes · WPA3-Enterprise 802.1X · VLAN 20 · 192.168.20.' + (11 + i) + '). Acceso HTTPS a Plataforma LMS y módulo docente de Notas; bloqueado hacia PCs de Dirección.',
+  src: 'plano'
+}));
+
+const MAANDRAKE = {
+  id: 'maandrake',
+  num: 1,
+  badge: 'Diseño Integral de Red · 8/8 Criterios',
+  nombre: 'Unidad Educativa Maandrake',
+  giro: 'Colegio Privado de Educación Básica y Media',
+  testimonio: 'Somos un colegio privado con primaria y bachillerato. En la Dirección y Control de Estudios trabajan 6 personas que cargan inscripciones, cobran mensualidades y administran el sistema de notas. Tenemos un Laboratorio de Computación con 20 computadoras para las clases de informática y una Sala de Profesores donde unos 10 docentes trabajan con laptops y tablets por Wi-Fi para cargar notas y subir contenido a nuestra plataforma educativa. Los alumnos de bachillerato nos piden Wi-Fi en la biblioteca. El mes pasado un estudiante entró desde el laboratorio al sistema de notas y modificó calificaciones. Además, cuando el laboratorio descarga o actualiza programas, la plataforma educativa se pone lentísima para todos. Queremos que los estudiantes tengan Internet y acceso a la plataforma, pero que jamás puedan llegar al sistema de notas ni a las computadoras de la Dirección.',
+  start: { x: 26, z: 20.5, yaw: 0 },
+  vlans: [
+    [10, 'VLAN 10 · Dirección y Control (192.168.10.0/26)'],
+    [20, 'VLAN 20 · Docentes Wi-Fi (192.168.20.0/26)'],
+    [30, 'VLAN 30 · Laboratorio 20 PCs (192.168.30.0/26)'],
+    [40, 'VLAN 40 · Wi-Fi Biblioteca (192.168.40.0/24)'],
+    [50, 'VLAN 50 · Servidores Notas/LMS (192.168.50.0/27)'],
+  ],
+  vlanTable: [
+    { v: 10, name: 'Dirección y Control de Estudios', net: '192.168.10.0/26', gw: '192.168.10.1', hosts: '6 PCs + Impresora + Tel. IP (máx. 62)', conn: '100 % Cableado Cat 6' },
+    { v: 20, name: 'Sala de Profesores (Docentes)', net: '192.168.20.0/26', gw: '192.168.20.1', hosts: '10 laptops/tablets (máx. 62)', conn: 'Wi-Fi 6 · SSID Maandrake-Docentes (WPA3-Ent)' },
+    { v: 30, name: 'Laboratorio de Computación', net: '192.168.30.0/26', gw: '192.168.30.1', hosts: '20 PCs cableadas (máx. 62)', conn: '100 % Cableado Cat 6 · Switch Acceso 24p' },
+    { v: 40, name: 'Biblioteca Bachillerato (Wi-Fi)', net: '192.168.40.0/24', gw: '192.168.40.1', hosts: 'Estudiantes bachillerato (máx. 254)', conn: 'Wi-Fi 6 · SSID Maandrake-Biblioteca + Portal Cautivo' },
+    { v: 50, name: 'Servidores Críticos (DMZ Interna)', net: '192.168.50.0/27', gw: '192.168.50.1', hosts: 'Srv. Notas (.10) + Srv. LMS (.20) + Portal (.30)', conn: '100 % Cableado Cat 6A / LACP en Rack MDF' },
+    { v: 99, name: 'Gestión de Infraestructura (Native)', net: '192.168.99.0/28', gw: '192.168.99.1', hosts: 'Firewall, Switches, APs, UPS SNMP', conn: 'Acceso exclusivo SSH/HTTPS del Administrador' },
+  ],
+  acls: [
+    { o: 'VLAN 10 (Dirección)', d: 'Srv. Notas (192.168.50.10) + LMS (.20)', s: 'HTTPS/443, SQL interno', a: 'PERMIT', n: 'Acceso administrativo completo y prioritario.' },
+    { o: 'VLAN 20 (Docentes)', d: 'Srv. LMS (.20) + Módulo Web Notas (.10)', s: 'Solo HTTPS/443 (2FA)', a: 'PERMIT', n: 'Carga de notas y contenido educativo autenticado.' },
+    { o: 'VLAN 20 (Docentes)', d: 'VLAN 10 (PCs de Dirección)', s: 'Cualquiera (ANY)', a: 'DENY', n: 'Aislamiento administrativo de caja e inscripciones.' },
+    { o: 'VLAN 30 (Laboratorio)', d: 'Srv. Plataforma LMS (192.168.50.20) + WAN', s: 'HTTPS/443, HTTP, DNS', a: 'PERMIT', n: 'Acceso educativo + Internet con Traffic Shaping.' },
+    { o: 'VLAN 30 (Laboratorio)', d: 'VLAN 10 (Dirección) y Srv. Notas (.10)', s: 'Cualquiera (ANY)', a: 'DENY', n: 'Bloqueo absoluto: erradica alteración de calificaciones.' },
+    { o: 'VLAN 40 (Wi-Fi Biblioteca)', d: 'Srv. Plataforma LMS (192.168.50.20) + WAN', s: 'HTTPS/443 + Portal Cautivo', a: 'PERMIT', n: 'Con Client Isolation y tope de 10 Mbps por estudiante.' },
+    { o: 'VLAN 40 (Wi-Fi Biblioteca)', d: 'VLAN 10, VLAN 20, VLAN 30 y Srv. Notas (.10)', s: 'Cualquiera (ANY)', a: 'DENY', n: 'Aislamiento total de invitados estudiantiles.' },
+  ],
+  qos: [
+    { name: 'Prioridad Crítica · Dirección (VLAN 10) + Notas/LMS (VLAN 50)', pct: 35, bw: 'Mín. garantizado 35 % (DSCP EF/AF41)', col: '#1d4ed8', note: 'Nunca sufre lentitud; tráfico de cobros, notas y plataforma educativa protegido.' },
+    { name: 'Prioridad Alta · Sala de Profesores (VLAN 20)', pct: 25, bw: 'Mín. garantizado 25 % (DSCP AF31)', col: '#059669', note: 'Subida fluida de material académico y carga de calificaciones.' },
+    { name: 'Prioridad Media/Controlada · Laboratorio 20 PCs (VLAN 30)', pct: 25, bw: 'Tope máximo 25 % en descargas/updates (Shaping)', col: '#d97706', note: 'Limita actualizaciones de software para no saturar jamás la plataforma.' },
+    { name: 'Prioridad Baja · Wi-Fi Biblioteca (VLAN 40)', pct: 15, bw: 'Tope global 15 % · 10 Mbps máx. por alumno', col: '#7c3aed', note: 'Navegación académica estable con Client Isolation y filtrado DNS.' },
+  ],
+  ficha: [
+    ['Topología física / lógica', 'Estrella jerárquica de 2 niveles (Core L3 MDF + Acceso Lab 24p) con Enrutamiento Inter-VLAN en Firewall NGFW'],
+    ['Segmentación (VLAN)', '6 VLANs 802.1Q: VLAN 10 Dirección · VLAN 20 Docentes · VLAN 30 Laboratorio · VLAN 40 Biblioteca · VLAN 50 Servidores · VLAN 99 Gestión'],
+    ['Plan de Direccionamiento IP', 'VLSM: 192.168.10.0/26 · 192.168.20.0/26 · 192.168.30.0/26 · 192.168.40.0/24 · 192.168.50.0/27 · 192.168.99.0/28'],
+    ['Salida a Internet (Dual WAN)', 'WAN 1: Fibra Óptica Empresarial 500 Mbps (ONU) + WAN 2: Starlink Satelital (Failover automático y descarga secundaria)'],
+    ['Seguridad Perimetral e Interna', 'Firewall NGFW con ACLs explícitas DENY hacia Notas/Dirección, WPA3-Enterprise (Docentes), Portal Cautivo + Client Isolation (Biblioteca), Port Security + DHCP Snooping (Lab)'],
+    ['Control de Ancho de Banda', 'QoS jerárquico (DSCP) + Traffic Shaping en VLAN 30 (tope descargas/updates) y Rate Limiting 10 Mbps/cliente en Biblioteca'],
+    ['Respaldo Energético', 'UPS Online Doble Conversión 3 kVA (autonomía inmediata cero microcortes) + Planta Eléctrica de emergencia con transferencia automática'],
+    ['Cableado Estructurado', '100 % Cat 6 UTP certificado (< 30 m en todos los tramos; límite norma 90 m) + enlaces PoE+ dedicados a APs Wi-Fi 6 de techo (cero repetidores)'],
+  ],
+  env: [
+    { t: 'road', x: -3, z: 24.5, w: 36, d: 4 },
+  ],
+  rooms: [
+    { n: 'Dirección y Control de Estudios (6 PCs · VLAN 10)', x: 0, z: 0, w: 11, d: 8, c: 'ofi' },
+    { n: 'Cuarto de Servidores / MDF (VLAN 50)', x: 11, z: 0, w: 7, d: 8, c: 'srv' },
+    { n: 'Laboratorio de Computación (20 PCs · VLAN 30)', x: 18, z: 0, w: 12, d: 12, c: 'lab' },
+    { n: 'Pasillo Central', x: 0, z: 8, w: 18, d: 4, c: 'circ' },
+    { n: 'Sala de Profesores (10 Docentes · VLAN 20)', x: 0, z: 12, w: 11, d: 10, c: 'evt' },
+    { n: 'Biblioteca Bachillerato (Wi-Fi · VLAN 40)', x: 11, z: 12, w: 11, d: 10, c: 'hab' },
+    { n: 'Recepción y Entrada Principal', x: 22, z: 12, w: 8, d: 10, c: 'pub' },
+  ],
+  walls: [
+    // Perímetro exterior (30 x 22 m) con entrada principal al sur en x=26, z=22
+    [0, 0, 30, 0],
+    [30, 0, 30, 22],
+    [30, 22, 0, 22, [[4, 2.2]]], // distancia desde x=30 hacia x=0 => x=26
+    [0, 22, 0, 0],
+    // Divisiones fila norte (z=0..8 y Lab z=0..12)
+    [11, 0, 11, 8],
+    [18, 0, 18, 12, [[10.0, 1.3]]], // puerta pasillo <-> laboratorio
+    [0, 8, 18, 8, [[9.5, 1.1], [14.5, 1.0]]], // puertas Dirección y Servidores
+    // Divisiones fila sur (z=12..22)
+    [0, 12, 30, 12, [[5.5, 1.2], [15.5, 1.4], [25.5, 1.4]]], // puertas Sala Prof, Biblioteca, Lab<->Recepción
+    [11, 12, 11, 22],
+    [22, 12, 22, 22, [[2.6, 2.2]]], // paso amplio Biblioteca <-> Recepción
+  ],
+  furniture: [
+    // Dirección
+    { t: 'plant', x: 0.7, z: 0.7 },
+    // Sala de Profesores (2 mesas de trabajo largas + sillón)
+    { t: 'table', x: 3.5, z: 16.5, w: 2.2, d: 5.4 },
+    { t: 'table', x: 8.0, z: 16.5, w: 2.2, d: 5.4 },
+    { t: 'sofa', x: 5.5, z: 21.0, w: 2.6, d: 0.85 },
+    { t: 'plant', x: 0.7, z: 21.2 },
+    // Biblioteca (estanterías de libros + mesas de estudio)
+    { t: 'shelf', x: 16.5, z: 21.3, w: 8.4, d: 0.65 },
+    { t: 'shelf', x: 11.55, z: 17.0, w: 0.65, d: 6.4 },
+    { t: 'meet', x: 15.2, z: 15.6, w: 2.8, d: 1.1 },
+    { t: 'meet', x: 19.2, z: 18.2, w: 2.8, d: 1.1 },
+    { t: 'sofa', x: 14.5, z: 19.2, w: 2.2, d: 0.85 },
+    // Recepción
+    { t: 'counter', x: 26.2, z: 15.2, w: 3.6, d: 0.65 },
+    { t: 'sofa', x: 28.8, z: 18.5, w: 0.9, d: 2.6 },
+    { t: 'plant', x: 23.0, z: 21.2 },
+    { t: 'plant', x: 29.2, z: 21.2 },
+    // Pasillo
+    { t: 'plant', x: 0.8, z: 10.0 },
+  ],
+  devices: [
+    // Exterior WAN + Energía
+    { id: 'pole', t: 'fpole', x: 12.0, z: -3.2, h: 6.2, n: 'Poste Fibra Óptica (WAN 1 · ISP Principal)', d: 'Acometida aérea de fibra óptica empresarial de 500 Mbps simétricos hacia la ONU del Cuarto de Servidores.', src: 'plano' },
+    { id: 'star', t: 'starlink', x: 14.2, z: -1.6, n: 'Antena Starlink (WAN 2 · Failover)', d: 'Enlace satelital LEO de respaldo conectado al puerto WAN2 del Firewall NGFW. Garantiza continuidad operativa ante fallas de fibra y absorbe tráfico de actualizaciones.', src: 'plano' },
+    { id: 'sat', t: 'satellite', x: 14.2, z: -7.5, n: 'Constelación LEO (Enlace WAN 2)', d: 'Respaldo satelital de alta disponibilidad para la Unidad Educativa Maandrake.', src: 'nota' },
+    { id: 'gen', t: 'generator', x: 16.5, z: -2.4, n: 'Planta Eléctrica de Emergencia', d: 'Generador con transferencia automática que respalda al UPS Online 3 kVA ante cortes eléctricos prolongados, evitando caída de servidores y red.', src: 'plano' },
+
+    // Cuarto de Servidores / MDF (x:11..18, z:0..8)
+    { id: 'onu', t: 'onu', x: 12.0, z: 1.0, n: 'ONU Fibra Óptica (WAN 1)', d: 'Terminal óptico del ISP principal. Entrega enlace Gigabit dedicado al puerto WAN1 del Firewall NGFW.', src: 'plano' },
+    { id: 'fw', t: 'firewall', x: 13.4, z: 2.0, n: 'Firewall NGFW / Router Dual-WAN', d: 'Núcleo de seguridad perimetral e inter-VLAN: ejecuta balanceo/failover Dual WAN, ACLs estrictas (DENY Estudiantes → Notas/Dirección), QoS/Traffic Shaping, IPS/IDS y servidor DHCP por VLAN.', src: 'plano' },
+    { id: 'swcore', t: 'switch', x: 14.9, z: 2.0, n: 'Switch Core Capa 3 PoE+ (48p · 802.1Q)', d: 'Switch gestionable principal del colegio. Segmenta VLANs 10, 20, 30, 40, 50 y 99, alimenta por PoE+ los Access Points Wi-Fi 6 de techo y enlaza por Trunk al Laboratorio.', src: 'plano' },
+    { id: 'srvnotas', t: 'rack', x: 16.6, z: 1.8, vlan: 50, n: 'Servidor 1 · Sistema de Notas e Inscripciones', d: 'Rack crítico (VLAN 50 · 192.168.50.10). Aislado por Firewall: solo accesible desde VLAN 10 (Dirección) y módulo HTTPS autenticado de VLAN 20 (Docentes). Bloqueo total desde Laboratorio y Biblioteca.', src: 'plano' },
+    { id: 'srvlms', t: 'rack', x: 16.6, z: 4.3, vlan: 50, n: 'Servidor 2 · Plataforma Educativa (LMS)', d: 'Servidor académico (VLAN 50 · 192.168.50.20). Accesible vía HTTPS/443 desde todas las VLANs con prioridad garantizada en QoS para evitar lentitud durante descargas del laboratorio.', src: 'plano' },
+    { id: 'portal', t: 'portal', x: 14.9, z: 4.6, vlan: 50, n: 'Controlador Wi-Fi / Portal Cautivo', d: 'Gestiona autenticación 802.1X de docentes (VLAN 20), Portal Cautivo con carnet estudiantil, Client Isolation y límite de 10 Mbps por usuario en Biblioteca (VLAN 40).', src: 'plano' },
+    { id: 'ups', t: 'ups', x: 12.2, z: 5.2, n: 'UPS Online Doble Conversión (3 kVA)', d: 'Protege Firewall, Switch Core PoE+, ONU, Starlink y ambos Servidores sin microcortes mientras arranca la Planta Eléctrica.', src: 'plano' },
+    { id: 'ac_srv', t: 'ac', x: 14.5, z: 0.15, n: 'A/C de Precisión (Cuarto MDF)', d: 'Control térmico continuo para la operación segura de racks, switches y UPS.', src: 'plano' },
+
+    // Dirección y Control de Estudios (6 PCs + Impresora + Teléfono IP)
+    ...DIR_PCS,
+    { id: 'prndir', t: 'printer', x: 10.1, z: 1.5, vlan: 10, n: 'Impresora Fiscal / Red Dirección', d: 'Impresora de recibos de mensualidad y boletines (VLAN 10 · 192.168.10.20), inaccesible fuera de Dirección.', src: 'plano' },
+    { id: 'teldir', t: 'phone', wall: true, x: 10.7, z: 3.8, vlan: 10, n: 'Teléfono IP Dirección', d: 'Telefonía IP PoE alimentada desde el Switch Core.', src: 'plano' },
+    { id: 'ac_dir', t: 'ac', x: 5.5, z: 0.15, n: 'A/C Dirección', d: 'Climatización del área administrativa.', src: 'plano' },
+
+    // Laboratorio de Computación (Switch Acceso 24p + 20 PCs)
+    { id: 'swlab', t: 'switch', wall: true, x: 18.35, z: 5.5, r: 90, vlan: 30, n: 'Switch de Acceso Lab 24p (802.1Q · VLAN 30)', d: 'Gabinete mural con cerradura en el Laboratorio. Unido al Switch Core por Trunk 802.1Q. Aplica Port Security (MAC), DHCP Snooping y Traffic Shaping sobre las 20 PCs.', src: 'plano' },
+    ...LAB_PCS,
+
+    // Sala de Profesores (AP Wi-Fi 6 PoE+ + 10 dispositivos docentes)
+    { id: 'apdoc', t: 'mesh', x: 5.5, z: 16.8, vlan: 20, n: 'AP Wi-Fi 6 Techo · Sala de Profesores (PoE+)', d: 'Access Point empresarial cableado Cat 6 PoE+ directo al Switch Core. Emite SSID privado "Maandrake-Docentes" (WPA3-Enterprise) asignado a VLAN 20.', src: 'plano' },
+    ...DOC_DEVS,
+    { id: 'prndoc', t: 'printer', x: 1.0, z: 13.0, vlan: 20, n: 'Impresora Sala de Profesores', d: 'Impresora de red cableada en VLAN 20 para exámenes y guías docentes.', src: 'plano' },
+
+    // Biblioteca Bachillerato (AP Wi-Fi 6 Alta Densidad PoE+ + equipos estudiantiles)
+    { id: 'apbib', t: 'mesh', x: 16.5, z: 16.8, vlan: 40, n: 'AP Wi-Fi 6 Alta Densidad · Biblioteca (PoE+)', d: 'Access Point empresarial cableado Cat 6 PoE+ al Switch Core. Emite SSID "Maandrake-Biblioteca" (VLAN 40) con Portal Cautivo, Client Isolation y tope de 10 Mbps/usuario.', src: 'plano' },
+    { id: 'est1', t: 'laptop', x: 14.5, z: 15.6, vlan: 40, n: 'Laptop Estudiante Bachillerato 1', d: 'Conectada a SSID Maandrake-Biblioteca (VLAN 40). Acceso a LMS e Internet; aislada de otros clientes y bloqueada hacia Notas/Dirección.', src: 'nota' },
+    { id: 'est2', t: 'laptop', x: 15.9, z: 15.6, vlan: 40, n: 'Laptop Estudiante Bachillerato 2', d: 'Conectada a VLAN 40 con Client Isolation y Rate Limiting de 10 Mbps.', src: 'nota' },
+    { id: 'est3', t: 'movil', x: 18.6, z: 18.2, h: 0.78, vlan: 40, n: 'Móvil Estudiante Bachillerato 1', d: 'Validado mediante Portal Cautivo con carnet escolar (VLAN 40).', src: 'nota' },
+    { id: 'est4', t: 'movil', x: 19.8, z: 18.2, h: 0.78, vlan: 40, n: 'Móvil Estudiante Bachillerato 2', d: 'Aislado de la red administrativa y del sistema de notas.', src: 'nota' },
+
+    // Recepción
+    { id: 'tvrec', t: 'tv', r: -90, x: 29.8, z: 15.2, n: 'Pantalla Informativa Recepción', d: 'Cartelera digital escolar informativa.', src: 'plano' },
+    { id: 'telrec', t: 'phone', x: 25.0, z: 15.2, vlan: 10, n: 'Teléfono IP Recepción', d: 'Atención de representantes y control de acceso físico.', src: 'plano' },
+  ],
+  wifi: [
+    { x: 5.5, z: 16.8, r: 6.2, n: 'Wi-Fi 6 Docentes (VLAN 20 · WPA3-Ent)', v: 20 },
+    { x: 16.5, z: 16.8, r: 6.6, n: 'Wi-Fi 6 Biblioteca (VLAN 40 · Portal Cautivo)', v: 40 },
+  ],
+  cables: [
+    // WAN Dual
+    { n: 'Poste Fibra → ONU (WAN 1 · 500 Mbps)', k: 'wan', p: [[12.0, -3.2], [12.0, 1.0]], src: 'plano' },
+    { n: 'ONU → Firewall NGFW (WAN 1)', k: 'wan', p: [[12.0, 1.0], [13.4, 1.0], [13.4, 2.0]], src: 'plano' },
+    { n: 'Starlink → Firewall NGFW (WAN 2 Failover)', k: 'wan', p: [[14.2, -1.6], [14.2, 0.5], [13.4, 0.5], [13.4, 2.0]], src: 'plano' },
+    // Energía
+    { n: 'Planta Eléctrica → UPS Online 3 kVA', k: 'energia', p: [[16.5, -2.4], [12.2, -2.4], [12.2, 5.2]], src: 'plano' },
+    { n: 'UPS → Firewall / Switch Core / Racks', k: 'energia', p: [[12.2, 5.2], [13.4, 5.2], [13.4, 2.0], [16.6, 2.0], [16.6, 4.3]], src: 'plano' },
+    // Núcleo MDF
+    { n: 'Firewall NGFW → Switch Core L3 (Trunk 802.1Q)', p: [[13.4, 2.0], [14.9, 2.0]], src: 'plano' },
+    { n: 'Switch Core → Servidor de Notas (VLAN 50 · Aislado)', p: [[14.9, 2.0], [16.6, 1.8]], v: 50, src: 'plano' },
+    { n: 'Switch Core → Servidor Plataforma LMS (VLAN 50)', p: [[14.9, 2.0], [15.8, 2.0], [15.8, 4.3], [16.6, 4.3]], v: 50, src: 'plano' },
+    { n: 'Switch Core → Controlador Wi-Fi / Portal Cautivo', p: [[14.9, 2.0], [14.9, 4.6]], v: 50, src: 'plano' },
+    // Dirección (VLAN 10)
+    ...DIR_CABLES,
+    { n: 'Switch Core → Impresora Dirección (Cat 6)', p: [[14.9, 2.0], [11.2, 1.5], [10.1, 1.5]], v: 10, src: 'plano' },
+    { n: 'Switch Core → Teléfono IP Dirección (PoE)', p: [[14.9, 2.0], [11.2, 3.8], [10.7, 3.8]], v: 10, src: 'plano' },
+    { n: 'Switch Core → Teléfono IP Recepción (PoE)', p: [[14.9, 2.0], [14.9, 10.2], [25.0, 10.2], [25.0, 15.2]], v: 10, src: 'plano' },
+    // Trunk Core -> Switch Laboratorio + 20 PCs (VLAN 30)
+    { n: 'Switch Core → Switch Acceso Lab (Trunk 802.1Q Cat 6A)', p: [[14.9, 2.0], [17.7, 2.0], [17.7, 5.5], [18.35, 5.5]], v: 30, src: 'plano' },
+    ...LAB_CABLES,
+    // APs Wi-Fi 6 PoE+ cableados directo al Core (CERO repetidores)
+    { n: 'Switch Core → AP Sala de Profesores (Cat 6 PoE+ · VLAN 20)', p: [[14.9, 2.0], [14.9, 9.6], [5.5, 9.6], [5.5, 16.8]], v: 20, src: 'plano' },
+    { n: 'Switch Core → Impresora Profesores (Cat 6 · VLAN 20)', p: [[14.9, 2.0], [14.9, 9.4], [1.0, 9.4], [1.0, 13.0]], v: 20, src: 'plano' },
+    { n: 'Switch Core → AP Biblioteca Alta Densidad (Cat 6 PoE+ · VLAN 40)', p: [[14.9, 2.0], [14.9, 10.0], [16.5, 10.0], [16.5, 16.8]], v: 40, src: 'plano' },
+    // Enlaces inalámbricos demostrativos
+    { n: 'AP Docentes ⇢ Laptops/Tablets (Wi-Fi 6 · WPA3-Ent)', k: 'radio', p: [[5.5, 16.8], [2.7, 16.5]], v: 20, src: 'nota' },
+    { n: 'AP Docentes ⇢ Tablets Docentes (Wi-Fi 6 · VLAN 20)', k: 'radio', p: [[5.5, 16.8], [8.8, 15.2]], v: 20, src: 'nota' },
+    { n: 'AP Biblioteca ⇢ Estudiantes Bachillerato (Portal Cautivo)', k: 'radio', p: [[16.5, 16.8], [15.2, 15.6]], v: 40, src: 'nota' },
+    { n: 'AP Biblioteca ⇢ Móviles Bachillerato (Client Isolation)', k: 'radio', p: [[16.5, 16.8], [19.2, 18.2]], v: 40, src: 'nota' },
+  ],
+  topo: {
+    h: 395,
+    nodes: [
+      { id: 'wan1', x: 115, y: 22, l: 'WAN 1 · Fibra 500M', t: 'cloud' },
+      { id: 'wan2', x: 285, y: 22, l: 'WAN 2 · Starlink', t: 'cloud' },
+      { id: 'onu', x: 115, y: 72, l: 'ONU Fibra', t: 'onu' },
+      { id: 'fw', x: 200, y: 124, l: 'Firewall NGFW (ACL/QoS)', t: 'firewall' },
+      { id: 'pwr', x: 342, y: 124, l: 'UPS + Planta', t: 'power' },
+      { id: 'core', x: 200, y: 184, l: 'Switch Core L3 PoE+ (802.1Q)', t: 'switch' },
+      { id: 'notas', x: 58, y: 250, l: 'Srv. Notas', t: 'rack', v: 50 },
+      { id: 'lms', x: 142, y: 250, l: 'Srv. LMS', t: 'rack', v: 50 },
+      { id: 'swlab', x: 252, y: 250, l: 'Sw. Lab 24p', t: 'switch', v: 30 },
+      { id: 'port', x: 344, y: 250, l: 'Portal Cautivo', t: 'portal', v: 50 },
+      { id: 'dir', x: 52, y: 318, l: 'Dirección ×6', t: 'pc', v: 10 },
+      { id: 'apdoc', x: 146, y: 318, l: 'AP Docentes', t: 'ap', v: 20 },
+      { id: 'lab', x: 252, y: 318, l: 'Lab ×20 PCs', t: 'pc', v: 30 },
+      { id: 'apbib', x: 344, y: 318, l: 'AP Biblioteca', t: 'ap', v: 40 },
+      { id: 'udoc', x: 146, y: 372, l: '10 Laptops/Tab', t: 'user', v: 20 },
+      { id: 'ubib', x: 344, y: 372, l: 'Alumnos Wi-Fi', t: 'user', v: 40 },
+    ],
+    links: [
+      ['wan1', 'onu', 'wan'], ['onu', 'fw', 'wan'], ['wan2', 'fw', 'wan'],
+      ['pwr', 'core', 'power'], ['pwr', 'fw', 'power'],
+      ['fw', 'core'],
+      ['core', 'notas', '', 0, 0, 50], ['core', 'lms', '', 0, 0, 50], ['core', 'port', '', 0, 0, 50],
+      ['core', 'dir', '', 0, 0, 10], ['core', 'apdoc', '', 0, 0, 20],
+      ['core', 'swlab', '', 0, 0, 30], ['swlab', 'lab', '', 0, 0, 30],
+      ['core', 'apbib', '', 0, 0, 40],
+      ['apdoc', 'udoc', 'wifi', 0, 0, 20], ['apbib', 'ubib', 'wifi', 0, 0, 40],
+    ],
+    note: 'Arquitectura jerárquica segmentada en 6 VLANs 802.1Q con Firewall NGFW central: el Servidor de Notas (192.168.50.10) y Dirección (VLAN 10) quedan completamente bloqueados por ACL desde el Laboratorio (VLAN 30) y la Biblioteca (VLAN 40), mientras el Servidor LMS (192.168.50.20) permanece accesible con prioridad QoS garantizada.'
+  },
+  eval: {
+    req: [
+      { r: 'Bloquear totalmente el acceso de estudiantes al Sistema de Notas y PCs de Dirección', s: 'si', c: 'Segmentación estricta en VLAN 10 (Dirección), VLAN 30 (Laboratorio), VLAN 40 (Biblioteca) y VLAN 50 (Servidores) con reglas ACL DENY explícitas en el Firewall NGFW, Port Security en el laboratorio y Client Isolation en Wi-Fi.' },
+      { r: 'Evitar que las descargas/actualizaciones del Laboratorio ralenticen la Plataforma Educativa', s: 'si', c: 'QoS jerárquico (DSCP) con 35 % reservado para Dirección/LMS y 25 % para Docentes, más Traffic Shaping que topa descargas y actualizaciones de VLAN 30 al 25 % y enlace Dual WAN (Fibra 500M + Starlink).' },
+      { r: 'Wi-Fi estable y seguro para los 10 docentes en la Sala de Profesores', s: 'si', c: 'Access Point Wi-Fi 6 empresarial cableado por PoE+ al Core (sin repetidores), SSID dedicado Maandrake-Docentes con WPA3-Enterprise (VLAN 20) y acceso HTTPS autenticado al módulo docente de notas y LMS.' },
+      { r: 'Wi-Fi gestionado para alumnos de bachillerato en la Biblioteca', s: 'si', c: 'Access Point Wi-Fi 6 de alta densidad cableado por PoE+ en VLAN 40 (/24), Portal Cautivo con carnet escolar, Client Isolation, límite de 10 Mbps/alumno y bloqueo total hacia Dirección, Docentes y Notas.' },
+      { r: 'Operación continua y segura de las 6 estaciones de Dirección y Control de Estudios', s: 'si', c: 'Red 100 % cableada Cat 6 en VLAN 10 sin exposición Wi-Fi, respaldada por UPS Online 3 kVA + Planta Eléctrica y redundancia Dual WAN (Fibra + Starlink).' },
+    ],
+    fort: [
+      'Resuelve de raíz el incidente de seguridad: separa físicamente/lógicamente el Servidor de Notas (192.168.50.10) del Servidor LMS (192.168.50.20) detrás de un Firewall NGFW.',
+      'Erradica la lentitud escolar mediante QoS + Traffic Shaping en VLAN 30 y Dual WAN (Fibra Óptica 500 Mbps + Starlink de respaldo).',
+      'Cero repetidores Wi-Fi: ambos Access Points Wi-Fi 6 van cableados Cat 6 PoE+ directo al Switch Core (todos los tramos < 30 m, muy por debajo del límite de 90 m).',
+      'Respaldo energético completo: UPS Online Doble Conversión 3 kVA para cero microcortes + Planta Eléctrica para cortes prolongados.',
+      'Plan de direccionamiento IP VLSM completo, 6 VLANs (incluida VLAN 99 de gestión), DHCP/DNS segmentado, Port Security y Portal Cautivo.',
+    ],
+    mej: [
+      'Activar servidor local de caché de actualizaciones (WSUS / APT-Cacher) en el MDF para que las 20 PCs del laboratorio actualicen por LAN a 1 Gbps sin consumir WAN.',
+      'Implementar respaldos cifrados automáticos diarios (regla 3-2-1) de la base de datos de Notas e Inscripciones hacia la nube.',
+      'Escalar a un segundo Switch Core en stack o HSRP si el colegio amplía pabellones de primaria y bachillerato en el futuro.',
+    ],
+    preg: [
+      '¿Cómo impide exactamente este diseño que un estudiante del laboratorio vuelva a modificar calificaciones? → Porque el Laboratorio (VLAN 30) tiene una regla DENY ALL en el Firewall hacia 192.168.50.10 (Notas) y hacia VLAN 10 (Dirección), además de Port Security para evitar que desconecten un cable y conecten una laptop personal.',
+      '¿Por qué los docentes sí pueden cargar notas por Wi-Fi sin abrir una brecha de seguridad? → Porque la Sala de Profesores usa un SSID separado (VLAN 20) con WPA3-Enterprise (802.1X) y el Firewall solo les permite tráfico HTTPS/443 autenticado al módulo docente del servidor de notas, bloqueándoles el acceso directo a Dirección.',
+      '¿Qué pasa si las 20 PCs del laboratorio actualizan Windows o descargan programas durante una clase? → El QoS garantiza el 60 % del ancho de banda para Dirección, Plataforma LMS y Docentes, mientras el Traffic Shaping topa a VLAN 30 al 25 % con prioridad baja (y puede derivar actualizaciones por WAN 2 Starlink).',
+      '¿Por qué usar UPS + Planta Eléctrica en lugar de solo uno de los dos? → Porque la planta tarda entre 10 y 30 segundos en arrancar y estabilizar voltaje; sin el UPS Online 3 kVA, en ese lapso se apagarían el Firewall, el Switch Core y el Servidor de Notas con riesgo de corrupción de datos.',
+    ],
+  },
+  comp: { problema: 2, vlan: 2, wifi: 2, nucleo: 2, wan: 2, energia: 2, trazado: 2, leyenda: 2 },
+};
+
+const COMP_CRIT = [
+  ['problema', 'Responde al 100 % del problema central del cliente', 'Bloquea acceso a Notas/Dirección por ACL y elimina lentitud con QoS + Shaping.'],
+  ['vlan', 'Segmentación lógica (VLAN 802.1Q + VLSM)', '6 VLANs definidas (10, 20, 30, 40, 50 y 99 Gestión) con subredes y gateways.'],
+  ['wifi', 'Wi-Fi de docentes y estudiantes aislado y seguro', '2 APs Wi-Fi 6 PoE+ cableados: WPA3-Ent (Docentes) y Portal Cautivo + Client Isolation (Biblioteca).'],
+  ['nucleo', 'Núcleo / Cuarto de servidores MDF dedicado', 'Firewall NGFW + Switch Core L3 PoE+ + Racks separados (Notas vs. LMS) + A/C precisión.'],
+  ['wan', 'Redundancia de Internet (Dual WAN)', 'WAN 1 Fibra Óptica 500 Mbps (ONU) + WAN 2 Starlink Satelital con failover automático.'],
+  ['energia', 'Respaldo energético integral', 'UPS Online Doble Conversión 3 kVA (cero microcortes) + Planta Eléctrica de emergencia.'],
+  ['trazado', 'Cableado estructurado trazado en plano', '100 % Cat 6 UTP/Cat 6A por bandejas de techo; todos los tramos < 30 m (norma < 90 m).'],
+  ['leyenda', 'Documentación, simbología, ACL y QoS', 'Ficha completa, inventario 3D clicable, topología lógica, reglas Firewall y política QoS.'],
+];
+
+const ZONES = [
+  { id: 'all', l: 'Vista completa', c: '#0b4fd1', room: -1 },
+  { id: 'v10', l: 'VLAN 10 · Dirección', c: VLANC[10], room: 0 },
+  { id: 'v50', l: 'VLAN 50 · Servidores', c: VLANC[50], room: 1 },
+  { id: 'v30', l: 'VLAN 30 · Lab (20 PCs)', c: VLANC[30], room: 2 },
+  { id: 'v20', l: 'VLAN 20 · Docentes', c: VLANC[20], room: 4 },
+  { id: 'v40', l: 'VLAN 40 · Biblioteca', c: VLANC[40], room: 5 },
+];
+
+// ======================= MOTOR 3D =======================
+const $ = s => document.querySelector(s);
+const H = 2.8, T = 0.14, DOORH = 2.1, EYE = 1.62;
+const CK = { datos: '#2f6fed', wan: '#7c3aed', enlace: '#ea580c', energia: '#eab308', radio: '#3b82f6' };
+const FLOOR = { ofi: '#f3ede3', pub: '#eaf1f8', circ: '#e6e8ee', srv: '#e2e9fa', lab: '#e5f4ee', evt: '#efe9f8', alm: '#ece9e2', unk: '#eeeeee', hab: '#f6efe6', jar: '#dcebd6' };
+const TYPEN = { pc: 'Estación de trabajo', switch: 'Switch gestionable', rack: 'Rack / Servidor', router: 'Router', mesh: 'Access Point Wi-Fi 6 (PoE+)', antenna: 'Antena', starlink: 'Antena Starlink (WAN 2)', satellite: 'Satélite LEO', solar: 'Panel solar', ups: 'UPS Online 3 kVA', battery: 'Batería', generator: 'Planta eléctrica', tv: 'Pantalla informativa', ac: 'Aire acondicionado', speaker: 'Sonido', portal: 'Controlador / Portal Cautivo', phone: 'Teléfono IP (PoE)', movil: 'Móvil estudiante', scanner: 'Escáner', laptop: 'Laptop', tablet: 'Tablet', onu: 'ONU Fibra Óptica (WAN 1)', repeater: 'Repetidor', firewall: 'Firewall NGFW Dual-WAN', printer: 'Impresora de red', fpole: 'Poste Fibra Óptica', tsym: 'Símbolo' };
+const TYPEC = { pc: '#475569', switch: '#0f766e', rack: '#0b4fd1', router: '#2563eb', mesh: '#2563eb', antenna: '#7c3aed', starlink: '#7c3aed', satellite: '#7c3aed', solar: '#ca8a04', ups: '#ca8a04', battery: '#ca8a04', generator: '#ca8a04', tv: '#64748b', ac: '#64748b', speaker: '#64748b', portal: '#059669', phone: '#7c8aa0', movil: '#64748b', scanner: '#0d9488', laptop: '#64748b', tablet: '#64748b', onu: '#7c3aed', repeater: '#2563eb', firewall: '#dc2626', printer: '#64748b', fpole: '#7c3aed', tsym: '#94a3b8' };
+const TYPEA = { pc: 'PC', switch: 'SW', rack: 'SRV', router: 'RT', mesh: 'AP6', antenna: 'ISP', starlink: 'SAT', satellite: 'LEO', solar: 'PV', ups: 'UPS', battery: 'BAT', generator: 'GEN', tv: 'TV', ac: 'AC', speaker: 'SPK', portal: 'CAP', phone: 'TEL', movil: 'MOV', scanner: 'LEC', laptop: 'LAP', tablet: 'TAB', onu: 'ONU', repeater: 'REP', firewall: 'FW', printer: 'IMP', fpole: 'ISP', tsym: '?' };
+const SRC = { plano: 'Diseño físico', nota: 'Especificación técnica', diagrama: 'Topología lógica', inferido: 'Complemento 3D' };
+const STN = { si: 'Cumple', parcial: 'Parcial', no: 'No evidenciado' };
+const isTouch = matchMedia('(pointer:coarse)').matches;
+
+let renderer, scene, cam, camO, ctrl, ctrlO, root, sun;
+let G = MAANDRAKE, mode = 'orbit', ptab = 'caso';
+const L = { xray: false, cables: true, wifi: true, energy: true, traffic: true, dlabels: false };
+let pick = [], labels = [], packets = [], segs = [], pulses = [], wallMats = [], layerObjs = { cables: [], wifi: [], energy: [] }, cableInfo = [], devObj = {};
+let selRing = null, bounds = null, autoRot = true;
+const walk = { yaw: 0, pitch: 0, x: 0, z: 0, keys: {}, jx: 0, jy: 0 };
+
+const MC = {};
+function M(c, o = {}) { const k = c + JSON.stringify(o); if (!MC[k]) MC[k] = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .75, metalness: .05 }, o)); return MC[k]; }
+const MAT = {
+  desk: M('#d8c3a0'), metal: M('#9aa3b2', { metalness: .5, roughness: .45 }), dark: M('#262b34', { roughness: .5 }),
+  screen: M('#1d4ed8', { emissive: '#2348c9', emissiveIntensity: .7, roughness: .3 }), white: M('#f6f7f9'), fabric: M('#8391a8'),
+  bed: M('#ebe6dc'), pillow: M('#ffffff'), wood: M('#a77d52'), plant: M('#4d8a4a'), pot: M('#b86b4b'), shelf: M('#7d889c', { metalness: .4 }),
+  box: M('#c99a5b'), solar: M('#1e3a8a', { metalness: .5, roughness: .25 }), led: M('#22c55e', { emissive: '#22c55e', emissiveIntensity: 1.2 }),
+  ledb: M('#60a5fa', { emissive: '#3b82f6', emissiveIntensity: 1.5 }), yellow: M('#f2c230'), cab: M('#3a414d', { roughness: .45, metalness: .2 }), wood2: M('#8a6845'), sofa: M('#6f7f99')
+};
+function box(w, h, d, mat, x = 0, y = 0, z = 0) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; return m; }
+function cyl(r, h, mat, x = 0, y = 0, z = 0, seg = 12) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), mat); m.position.set(x, y, z); m.castShadow = true; return m; }
+
+function init() {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  $('#cv').appendChild(renderer.domElement);
+  scene = new THREE.Scene(); scene.background = new THREE.Color('#e9eef5');
+  cam = new THREE.PerspectiveCamera(50, 1, 0.08, 600);
+  camO = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.1, 400); camO.up.set(0, 0, -1);
+  ctrl = new THREE.OrbitControls(cam, renderer.domElement);
+  ctrl.enableDamping = true; ctrl.dampingFactor = .08; ctrl.maxPolarAngle = 1.48; ctrl.minDistance = 3; ctrl.maxDistance = 220; ctrl.autoRotateSpeed = .45;
+  ctrl.addEventListener('start', () => { autoRot = false; ctrl.autoRotate = false; });
+  ctrlO = new THREE.OrbitControls(camO, renderer.domElement);
+  ctrlO.enableRotate = false; ctrlO.screenSpacePanning = true; ctrlO.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+  ctrlO.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }; ctrlO.enabled = false; ctrlO.minZoom = .3; ctrlO.maxZoom = 12;
+  scene.add(new THREE.HemisphereLight('#ffffff', '#c9d2e0', .78));
+  sun = new THREE.DirectionalLight('#ffffff', .75); sun.castShadow = true; sun.shadow.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048); sun.shadow.bias = -.0005;
+  scene.add(sun); scene.add(sun.target);
+  new ResizeObserver(resize).observe($('#viewer'));
+  bindUI(); bindWalk();
+  requestAnimationFrame(loop);
+}
+function resize() {
+  const el = $('#viewer'), w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); fitOrtho();
+}
+
+function clearScene() {
+  if (root) { scene.remove(root); root.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  root = new THREE.Group(); scene.add(root);
+  pick = []; packets = []; segs = []; pulses = []; wallMats = []; layerObjs = { cables: [], wifi: [], energy: [] }; cableInfo = []; devObj = {}; selRing = null;
+  $('#labels').innerHTML = ''; labels = [];
+}
+function computeBounds(g) {
+  let a = [1e9, 1e9, -1e9, -1e9];
+  const add = (x, z) => { a[0] = Math.min(a[0], x); a[1] = Math.min(a[1], z); a[2] = Math.max(a[2], x); a[3] = Math.max(a[3], z); };
+  g.rooms.forEach(r => { add(r.x, r.z); add(r.x + r.w, r.z + r.d); });
+  g.devices.forEach(d => { if (d.t !== 'satellite') add(d.x, d.z); });
+  (g.env || []).forEach(e => { add(e.x, e.z); if (e.w) add(e.x + e.w, e.z + e.d); });
+  return { x0: a[0], z0: a[1], x1: a[2], z1: a[3], cx: (a[0] + a[2]) / 2, cz: (a[1] + a[3]) / 2, w: a[2] - a[0], d: a[3] - a[1] };
+}
+function build(g) {
+  clearScene(); G = g; bounds = computeBounds(g);
+  const B = bounds, S = Math.max(B.w, B.d);
+  const gs = S + 60;
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(gs, gs), M('#dfe5ed', { roughness: 1 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.set(B.cx, -0.02, B.cz); ground.receiveShadow = true; root.add(ground);
+  const grid = new THREE.GridHelper(Math.ceil(gs), Math.ceil(gs), '#cbd3df', '#d7dee8'); grid.position.set(Math.round(B.cx), -0.01, Math.round(B.cz)); root.add(grid);
+  (g.env || []).forEach(buildEnv);
+  g.rooms.forEach((r, i) => {
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(r.w, r.d), M(FLOOR[r.c] || '#eee', { roughness: .95 }));
+    f.rotation.x = -Math.PI / 2; f.position.set(r.x + r.w / 2, 0.006 + (i % 3) * 0.0004, r.z + r.d / 2); f.receiveShadow = true; root.add(f);
+    if (r.n && !r.nl) addLabel('rl', r.n, new THREE.Vector3(r.x + r.w / 2, 0.15, r.z + r.d / 2), { room: r });
+  });
+  g.walls.forEach(buildWall);
+  g.furniture.forEach(buildFurniture);
+  g.devices.forEach(buildDevice);
+  g.cables.forEach(buildCable);
+  g.wifi.forEach(buildWifi);
+  sun.position.set(B.cx - S * .45, S * 1.15, B.cz + S * .4); sun.target.position.set(B.cx, 0, B.cz);
+  const sc = sun.shadow.camera, e = S * .75; sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e; sc.near = 1; sc.far = S * 3; sc.updateProjectionMatrix();
+  applyLayers(); fitOrtho(); resetView(); fillGoto();
+}
+function buildEnv(e) {
+  if (e.t === 'road') {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(e.w, e.d), M('#5b6270', { roughness: 1 })); p.rotation.x = -Math.PI / 2; p.position.set(e.x + e.w / 2, 0.004, e.z + e.d / 2); p.receiveShadow = true; root.add(p);
+    for (let x = e.x + 1; x < e.x + e.w; x += 4) root.add(box(2, 0.01, 0.15, M('#f8fafc'), x + 1, 0.012, e.z + e.d / 2));
+  }
+}
+function buildWall(w) {
+  const [x1, z1, x2, z2, doors = []] = w; const dx = x2 - x1, dz = z2 - z1, Ln = Math.hypot(dx, dz), ux = dx / Ln, uz = dz / Ln;
+  const gaps = doors.map(([c, wd]) => [c - wd / 2, c + wd / 2]).sort((a, b) => a[0] - b[0]);
+  let t = 0; const sol = [];
+  gaps.forEach(([a, b]) => { if (a > t) sol.push([t, a]); t = Math.max(t, b); }); if (t < Ln) sol.push([t, Ln]);
+  sol.forEach(([a, b]) => wallBox(x1 + ux * a, z1 + uz * a, x1 + ux * b, z1 + uz * b, 0, H, true));
+  gaps.forEach(([a, b]) => { wallBox(x1 + ux * a, z1 + uz * a, x1 + ux * b, z1 + uz * b, DOORH, H, false, true); });
+}
+const wallMat = new THREE.MeshStandardMaterial({ color: '#fbfcfd', roughness: .9, transparent: true, opacity: 1 });
+const capMat = new THREE.MeshStandardMaterial({ color: '#56606f', roughness: .8, transparent: true, opacity: 1 });
+function wallBox(ax, az, bx, bz, y0, y1, collide, lintel) {
+  const Ln = Math.hypot(bx - ax, bz - az); if (Ln < 0.02) return;
+  const ext = lintel ? 0 : T;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(Ln + ext, y1 - y0, T), wallMat);
+  m.position.set((ax + bx) / 2, (y0 + y1) / 2, (az + bz) / 2); m.rotation.y = -Math.atan2(bz - az, bx - ax);
+  m.castShadow = true; m.receiveShadow = true; m.userData.wall = true; root.add(m);
+  const c = new THREE.Mesh(new THREE.BoxGeometry(Ln + ext, 0.03, T + 0.01), capMat); c.position.set(m.position.x, y1 + 0.015, m.position.z); c.rotation.y = m.rotation.y; root.add(c);
+  if (collide) segs.push([ax, az, bx, bz]);
+}
+function buildFurniture(f) {
+  const g = new THREE.Group(); const w = f.w || 1, d = f.d || 1; const along = w >= d;
+  switch (f.t) {
+    case 'table': g.add(box(w, 0.04, d, MAT.wood, 0, 0.74, 0)); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => g.add(box(0.05, 0.72, 0.05, MAT.metal, a * (w / 2 - .06), .36, b * (d / 2 - .06)))); break;
+    case 'counter': g.add(box(w, 1.05, d, MAT.wood2, 0, .525, 0)); g.add(box(w + .04, .04, d + .1, MAT.desk, 0, 1.07, 0)); break;
+    case 'meet': { g.add(box(w, 0.04, d, MAT.wood, 0, 0.74, 0)); g.add(cyl(0.05, .72, MAT.metal, 0, .36, 0));
+      const n = 3; for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * (w / n); g.add(chair(o, -d / 2 - .32, 0)); g.add(chair(o, d / 2 + .32, Math.PI)); } break; }
+    case 'sofa': { g.add(box(w, .42, d, MAT.sofa, 0, .21, 0)); if (along) { g.add(box(w, .45, .22, MAT.sofa, 0, .62, -d / 2 + .11)); g.add(box(.2, .3, d, MAT.sofa, -w / 2 + .1, .55, 0)); g.add(box(.2, .3, d, MAT.sofa, w / 2 - .1, .55, 0)); }
+      else { g.add(box(.22, .45, d, MAT.sofa, w / 2 - .11, .62, 0)); g.add(box(w, .3, .2, MAT.sofa, 0, .55, -d / 2 + .1)); g.add(box(w, .3, .2, MAT.sofa, 0, .55, d / 2 - .1)); } break; }
+    case 'shelf': { const al = w >= d, Lm = al ? w : d, Cr = al ? d : w; for (let i = 0; i < 4; i++) g.add(box(w, .04, d, MAT.shelf, 0, .15 + i * .62, 0));
+      const posts = Math.max(2, Math.round(Lm / 2) + 1); for (let j = 0; j < posts; j++) { const o = -Lm / 2 + .03 + j * (Lm - .06) / (posts - 1); [-1, 1].forEach(s => g.add(box(.06, 2.1, .06, MAT.shelf, al ? o : s * (Cr / 2 - .03), 1.05, al ? s * (Cr / 2 - .03) : o))); }
+      const nb = Math.floor(Lm / .7); for (let i = 0; i < 4; i++) for (let k = 0; k < nb; k++) if ((i + k) % 3) { const o = -Lm / 2 + .38 + k * .7; g.add(al ? box(.55, .42, Cr * .8, MAT.box, o, .38 + i * .62, 0) : box(Cr * .8, .42, .55, MAT.box, 0, .38 + i * .62, o)); } break; }
+    case 'plant': g.add(cyl(.22, .45, MAT.pot, 0, .225, 0)); { const s = new THREE.Mesh(new THREE.SphereGeometry(.42, 10, 8), MAT.plant); s.position.y = .85; s.castShadow = true; g.add(s); } break;
+  }
+  g.position.set(f.x, 0, f.z); root.add(g);
+}
+function chair(x, z, r = 0) { const c = new THREE.Group(); c.add(box(.42, .05, .42, MAT.fabric, 0, .46, 0)); c.add(box(.42, .42, .05, MAT.fabric, 0, .7, .19)); c.add(cyl(.025, .44, MAT.metal, 0, .22, 0, 6)); c.position.set(x, 0, z); c.rotation.y = r; return c; }
+
+function portY(d) {
+  switch (d.t) { case 'pc': return .78; case 'switch': return d.wall ? 2.0 : .98; case 'rack': return 1.85; case 'router': return (d.h || 1.1) + .05; case 'mesh': return 2.42;
+    case 'starlink': return 3.1; case 'ups': return .75; case 'generator': return .7; case 'portal': return 1.05; case 'phone': return .98; case 'movil': return (d.h || .8) + .1; case 'laptop': return .9; case 'tablet': return .6; case 'onu': return 1.5; case 'firewall': return 1.02; case 'printer': return .95; case 'fpole': return (d.h || 6) - .6; default: return 1; }
+}
+function devColor(d) { return d.vlan ? VLANC[d.vlan] : (TYPEC[d.t] || '#475569'); }
+function buildDevice(d) {
+  const g = new THREE.Group(); const vc = d.vlan ? VLANC[d.vlan] : '#3b82f6';
+  switch (d.t) {
+    case 'pc': {
+      g.add(box(1.2, .04, .6, MAT.desk, 0, .74, 0)); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => g.add(box(.04, .72, .04, MAT.metal, a * .56, .36, b * .26)));
+      g.add(box(.06, .2, .06, MAT.dark, 0, .86, -.18)); g.add(box(.58, .36, .03, MAT.dark, 0, 1.12, -.19)); g.add(box(.53, .31, .006, MAT.screen, 0, 1.12, -.172));
+      g.add(box(.42, .015, .14, MAT.white, 0, .765, .06)); g.add(box(.18, .42, .42, MAT.dark, .42, .21, -.06)); g.add(chair(0, .58, 0));
+      break; }
+    case 'switch': {
+      if (d.wall) { g.add(box(.6, .5, .32, MAT.cab, 0, 2.0, 0)); g.add(box(.5, .06, .3, MAT.dark, 0, 2.0, .02)); for (let i = 0; i < 8; i++) g.add(box(.025, .02, .01, MAT.led, -.2 + i * .055, 2.04, .18)); }
+      else { g.add(box(.6, .9, .5, MAT.cab, 0, .45, 0)); g.add(box(.48, .07, .3, MAT.dark, 0, .94, 0)); for (let i = 0; i < 8; i++) g.add(box(.025, .02, .01, MAT.led, -.18 + i * .05, .95, .155)); }
+      if (d.vlan) { g.add(box(.5, .015, .31, M(VLANC[d.vlan], { emissive: VLANC[d.vlan], emissiveIntensity: .6 }), 0, (d.wall ? 2.0 : .94) + .04, d.wall ? .02 : 0)); }
+      break; }
+    case 'rack': { g.add(box(.62, 2.0, .82, MAT.cab, 0, 1.0, 0)); for (let i = 0; i < 9; i++) { g.add(box(.5, .12, .01, i % 3 ? MAT.dark : MAT.metal, 0, .35 + i * .18, .415)); g.add(box(.03, .02, .01, i % 2 ? MAT.led : MAT.ledb, .2, .35 + i * .18, .422)); } break; }
+    case 'mesh': { g.add(cyl(.01, .36, MAT.metal, 0, 2.62, 0, 6)); g.add(cyl(.16, .08, MAT.white, 0, 2.42, 0, 20));
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(.16, .015, 6, 24), M(vc, { emissive: vc, emissiveIntensity: 1.2 })); ring.rotation.x = Math.PI / 2; ring.position.y = 2.38; g.add(ring); break; }
+    case 'starlink': { g.add(cyl(.05, 3.4, MAT.metal, 0, 1.7, 0, 8)); const p = box(.62, .04, .42, MAT.white, 0, 3.45, 0); p.rotation.x = -.5; g.add(p); break; }
+    case 'satellite': { g.position.y = 0; const s = new THREE.Group(); s.add(box(.9, .9, 1.4, M('#cbd5e1', { metalness: .6 }))); s.add(box(3.6, .05, .9, MAT.solar, -2.3, 0, 0)); s.add(box(3.6, .05, .9, MAT.solar, 2.3, 0, 0)); s.position.y = 22; s.rotation.z = .3; g.add(s);
+      const st = G.devices.find(x => x.t === 'starlink'); if (st) { const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(st.x - d.x, 3.5, st.z - d.z), new THREE.Vector3(0, 22, 0)]);
+        const ln = new THREE.Line(geo, new THREE.LineDashedMaterial({ color: '#7c3aed', dashSize: .6, gapSize: .4 })); ln.computeLineDistances(); g.add(ln); layerObjs.cables.push(ln); } break; }
+    case 'ups': { g.add(box(.5, .95, .45, MAT.cab, 0, .475, 0)); g.add(box(.5, .08, .46, MAT.yellow, 0, .75, 0)); g.add(box(.08, .2, .01, MAT.yellow, 0, .45, .23)); break; }
+    case 'generator': { g.add(box(1.9, .15, 1.1, MAT.dark, 0, .075, 0)); g.add(box(1.8, 1.05, 1.0, M('#e3b31f'), 0, .67, 0)); g.add(cyl(.07, .5, MAT.dark, .6, 1.4, 0, 8)); for (let i = 0; i < 6; i++) g.add(box(.04, .5, .01, MAT.dark, -.6 + i * .12, .7, .505)); break; }
+    case 'tv': { const t = new THREE.Group(); t.add(box(.06, .72, 1.25, MAT.dark, 0, 1.6, 0)); t.add(box(.005, .66, 1.18, M('#0f172a', { emissive: '#1e3a8a', emissiveIntensity: .4 }), -.033, 1.6, 0)); g.add(t); break; }
+    case 'ac': g.add(box(.9, .3, .22, MAT.white, 0, 2.45, .11)); g.add(box(.8, .03, .01, MAT.metal, 0, 2.34, .225)); break;
+    case 'portal': { g.add(box(.5, .92, .45, MAT.white, 0, .46, 0)); g.add(box(.44, .1, .35, MAT.dark, 0, .97, 0)); g.add(box(.3, .02, .01, M('#10b981', { emissive: '#10b981', emissiveIntensity: 1 }), 0, .97, .18)); break; }
+    case 'phone': { if (!d.wall) g.add(cyl(.03, .9, MAT.metal, 0, .45, 0, 6)); g.add(box(.32, .03, .26, d.wall ? MAT.wood2 : MAT.metal, 0, .9, 0)); g.add(box(.22, .06, .18, MAT.dark, 0, .945, 0)); g.add(box(.21, .04, .055, M('#3f4654'), 0, .995, -.05)); g.add(box(.08, .005, .05, MAT.ledb, .05, .978, .05)); break; }
+    case 'movil': { const y = d.h || .8; const p = box(.08, .15, .01, MAT.dark, 0, y + .075, 0); p.rotation.x = -.35; g.add(p); const s = box(.07, .13, .002, M('#60a5fa', { emissive: '#3b82f6', emissiveIntensity: 1 }), 0, y + .075, .006); s.rotation.x = -.35; g.add(s); break; }
+    case 'laptop': { g.add(box(.34, .02, .24, M('#9aa3b2', { metalness: .5 }), 0, .77, .02)); const sc = box(.34, .22, .01, M('#9aa3b2', { metalness: .5 }), 0, .87, -.11); sc.rotation.x = -.25; g.add(sc); const sv = box(.3, .18, .002, MAT.screen, 0, .87, -.104); sv.rotation.x = -.25; g.add(sv); break; }
+    case 'tablet': { const t = box(.24, .015, .17, MAT.dark, 0, .77, 0); g.add(t); g.add(box(.22, .004, .15, MAT.screen, 0, .78, 0)); break; }
+    case 'onu': { g.add(box(.4, .5, .03, MAT.wood2, 0, 1.5, 0)); g.add(box(.28, .05, .2, MAT.white, 0, 1.5, .1)); for (let i = 0; i < 4; i++) g.add(box(.02, .012, .01, MAT.led, -.09 + i * .06, 1.5, .205)); g.add(cyl(.01, 1.3, M('#f59e0b'), .15, 2.15, .05, 6)); break; }
+    case 'firewall': { g.add(box(.6, .9, .5, MAT.cab, 0, .45, 0)); g.add(box(.5, .09, .32, M('#7f1d1d'), 0, .95, 0)); g.add(box(.42, .02, .01, M('#ef4444', { emissive: '#ef4444', emissiveIntensity: 1.3 }), 0, .95, .165)); break; }
+    case 'printer': { g.add(box(.55, .7, .45, MAT.cab, 0, .35, 0)); g.add(box(.48, .26, .4, MAT.white, 0, .83, 0)); g.add(box(.3, .01, .2, M('#ffffff'), 0, .97, .05)); break; }
+    case 'fpole': { const h = d.h || 6; g.add(cyl(.13, h, M('#6b513b'), 0, h / 2, 0, 10)); g.add(box(1.4, .09, .09, M('#6b513b'), 0, h - .35, 0)); g.add(box(.3, .4, .15, MAT.dark, 0, h - 1.4, .14)); [-.5, 0, .5].forEach(x => g.add(cyl(.04, .12, MAT.white, x, h - .25, 0, 8))); break; }
+  }
+  g.position.set(d.x, 0, d.z); if (d.r) g.rotation.y = d.r * Math.PI / 180;
+  g.traverse(o => { o.userData.dev = d; }); root.add(g); pick.push(g); devObj[d.id] = g;
+  const top = { pc: 1.45, switch: d.wall ? 2.4 : 1.15, rack: 2.2, mesh: 2.75, starlink: 3.9, satellite: 24, ups: 1.2, generator: 1.6, tv: 2.1, ac: 2.8, portal: 1.3, phone: 1.35, movil: (d.h || .8) + .45, laptop: 1.25, tablet: 1.05, onu: 1.95, firewall: 1.35, printer: 1.3, fpole: (d.h || 6) + .4 }[d.t] || 1.5;
+  addLabel('dl', d.n, new THREE.Vector3(d.x, top, d.z), { dev: d });
+}
+function cablePts(c) {
+  const k = c.k || 'datos', hy = c.y || (k === 'energia' ? .1 : 2.55);
+  const near = (x, z) => { let b = null, bd = .8; G.devices.forEach(d => { const q = Math.hypot(d.x - x, d.z - z); if (q < bd) { bd = q; b = d; } }); return b; };
+  const p0 = c.p[0], pn = c.p[c.p.length - 1], d0 = near(p0[0], p0[1]), dn = near(pn[0], pn[1]);
+  const y0 = d0 ? portY(d0) : (k === 'energia' ? .1 : .9), yn = dn ? portY(dn) : (k === 'energia' ? .1 : .9);
+  const pts = [new THREE.Vector3(p0[0], y0, p0[1])];
+  c.p.forEach(p => pts.push(new THREE.Vector3(p[0], hy, p[1])));
+  pts.push(new THREE.Vector3(pn[0], yn, pn[1]));
+  return { pts: pts.filter((v, i) => i === 0 || v.distanceTo(pts[i - 1]) > .01), from: d0, to: dn };
+}
+function buildCable(c) {
+  const k = c.k || 'datos'; const col = c.v ? VLANC[c.v] : CK[k];
+  if (k === 'radio') return buildRadio(c, col);
+  const { pts, from, to } = cablePts(c);
+  const r = k === 'wan' ? .045 : k === 'energia' ? .04 : .026;
+  const mat = M(col, { emissive: col, emissiveIntensity: .35 });
+  const grp = new THREE.Group(); const path = new THREE.CurvePath(); let len = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], l = a.distanceTo(b); len += l; path.add(new THREE.LineCurve3(a, b));
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, 6), mat); m.position.copy(a).add(b).multiplyScalar(.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); grp.add(m);
+    if (i < pts.length - 1) { const j = new THREE.Mesh(new THREE.SphereGeometry(r * 1.05, 6, 4), mat); j.position.copy(b); grp.add(j); }
+  }
+  root.add(grp); (k === 'energia' ? layerObjs.energy : layerObjs.cables).push(grp);
+  cableInfo.push({ c, len, from, to, k });
+  const n = Math.max(1, Math.round(len / 16));
+  for (let i = 0; i < n; i++) {
+    const s = new THREE.Mesh(new THREE.SphereGeometry(.075, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).lerp(new THREE.Color('#ffffff'), .55) }));
+    root.add(s); packets.push({ s, path, len, t: i / n, sp: k === 'energia' ? 1.2 : 3.2, k });
+  }
+}
+function buildRadio(c, col) {
+  const near = (x, z) => { let b = null, bd = .8; G.devices.forEach(d => { const q = Math.hypot(d.x - x, d.z - z); if (q < bd) { bd = q; b = d; } }); return b; };
+  const p0 = c.p[0], pn = c.p[c.p.length - 1], from = near(p0[0], p0[1]), to = near(pn[0], pn[1]);
+  const a = new THREE.Vector3(p0[0], from ? portY(from) + .15 : 2, p0[1]), b = new THREE.Vector3(pn[0], to ? portY(to) + .15 : 2, pn[1]);
+  const len = a.distanceTo(b), dir = b.clone().sub(a).normalize(), mat = M(col, { emissive: col, emissiveIntensity: .6, transparent: true, opacity: .85 });
+  const grp = new THREE.Group(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  for (let s = 0; s < len; s += .6) { const l = Math.min(.32, len - s); const m = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, l, 6), mat); m.position.copy(a).addScaledVector(dir, s + l / 2); m.quaternion.copy(q); grp.add(m); }
+  root.add(grp); layerObjs.cables.push(grp);
+  const path = new THREE.CurvePath(); path.add(new THREE.LineCurve3(a, b)); cableInfo.push({ c, len, from, to, k: 'radio' });
+  const s = new THREE.Mesh(new THREE.SphereGeometry(.085, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).lerp(new THREE.Color('#ffffff'), .5) }));
+  root.add(s); packets.push({ s, path, len, t: Math.random(), sp: 4, k: 'radio' });
+}
+function buildWifi(w) {
+  const col = w.v ? VLANC[w.v] : '#3b82f6'; const g = new THREE.Group();
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(w.r, 36, 14, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .045, depthWrite: false, side: THREE.DoubleSide }));
+  dome.scale.y = .32; dome.userData.dome = true; g.add(dome);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(w.r - .07, w.r, 72), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .55, depthWrite: false, side: THREE.DoubleSide }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = .03; g.add(ring);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(w.r, 72), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .07, depthWrite: false })); disc.rotation.x = -Math.PI / 2; disc.position.y = .02; g.add(disc);
+  const pr = new THREE.Mesh(new THREE.RingGeometry(.92, 1, 64), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .5, depthWrite: false, side: THREE.DoubleSide }));
+  pr.rotation.x = -Math.PI / 2; pr.position.y = .04; g.add(pr); pulses.push({ pr, r: w.r, t: Math.random() });
+  g.position.set(w.x, 0, w.z); root.add(g); layerObjs.wifi.push(g);
+}
+function addLabel(cls, text, pos, data) {
+  const el = document.createElement('div'); el.className = cls;
+  if (data.dev) el.innerHTML = `<i style="background:${devColor(data.dev)}"></i>${text}`; else el.textContent = text;
+  $('#labels').appendChild(el); labels.push({ el, pos, ...data });
+}
+function applyLayers() {
+  layerObjs.cables.forEach(o => o.visible = L.cables); layerObjs.energy.forEach(o => o.visible = L.energy); layerObjs.wifi.forEach(o => o.visible = L.wifi);
+  packets.forEach(p => p.s.visible = L.traffic && (p.k === 'energia' ? L.energy : L.cables));
+  layerObjs.wifi.forEach(o => o.children.forEach(ch => { if (ch.userData.dome) ch.visible = mode === 'orbit'; }));
+  const xr = L.xray || mode === 'plan';
+  wallMat.opacity = xr ? .13 : 1; wallMat.depthWrite = !xr; capMat.opacity = xr ? .5 : 1;
+  document.querySelectorAll('#layers .chip').forEach(b => b.classList.toggle('on', !!L[b.dataset.l]));
+}
+
+function fitOrtho() {
+  if (!bounds) return; const el = $('#viewer'), a = el.clientWidth / el.clientHeight; const pad = 1.18;
+  let hw = bounds.w / 2 * pad, hh = bounds.d / 2 * pad; if (hw / hh > a) hh = hw / a; else hw = hh * a;
+  camO.left = -hw; camO.right = hw; camO.top = hh; camO.bottom = -hh; camO.updateProjectionMatrix();
+}
+function resetView() {
+  const B = bounds;
+  const el = $('#viewer'), asp = el.clientWidth / Math.max(1, el.clientHeight), tf = Math.tan(cam.fov * Math.PI / 360);
+  const R = Math.hypot(B.w, B.d) / 2, dist = Math.max(R / tf, R / (tf * asp)) * .92;
+  const dir = new THREE.Vector3(.32, .88, .78).normalize();
+  ctrl.target.set(B.cx, 0, B.cz); cam.position.set(B.cx + dir.x * dist, dir.y * dist, B.cz + dir.z * dist); ctrl.update();
+  camO.position.set(B.cx, 120, B.cz); camO.zoom = 1; camO.lookAt(B.cx, 0, B.cz); ctrlO.target.set(B.cx, 0, B.cz); camO.updateProjectionMatrix(); ctrlO.update();
+  const s = G.start; walk.x = s.x; walk.z = s.z; walk.yaw = (s.yaw || 0) * Math.PI / 180; walk.pitch = 0;
+  ctrl.autoRotate = autoRot && mode === 'orbit';
+}
+function setMode(m) {
+  if (m === mode && m !== 'walk') return;
+  mode = m; document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  ctrl.enabled = m === 'orbit'; ctrlO.enabled = m === 'plan'; ctrl.autoRotate = false;
+  $('#joy').style.display = m === 'walk' && isTouch ? 'block' : 'none';
+  $('#cross').style.display = m === 'walk' ? 'block' : 'none';
+  if (m === 'walk') { cam.fov = 70; cam.updateProjectionMatrix(); showHint(isTouch ? 'Joystick para caminar · arrastra para mirar · toca un equipo' : 'W A S D para caminar · arrastra o haz clic para mirar · Esc para soltar'); }
+  else { cam.fov = 50; cam.updateProjectionMatrix(); if (document.pointerLockElement) document.exitPointerLock(); }
+  if (m === 'orbit') showHint('Arrastra para girar · rueda para acercar · toca cualquier equipo');
+  if (m === 'plan') showHint('Vista en planta · arrastra para mover · rueda para acercar');
+  applyLayers(); fillGoto();
+}
+let hintT; function showHint(t) { const h = $('#hint'); h.textContent = t; h.style.opacity = 1; clearTimeout(hintT); hintT = setTimeout(() => h.style.opacity = 0, 4200); }
+
+function distSeg(px, pz, s) { const [ax, az, bx, bz] = s, dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz; let t = l2 ? ((px - ax) * dx + (pz - az) * dz) / l2 : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - ax - t * dx, pz - az - t * dz); }
+function blocked(x, z) { for (const s of segs) if (distSeg(x, z, s) < .22) return true; return false; }
+function moveWalk(dt) {
+  let f = 0, r = 0; const k = walk.keys;
+  if (k.KeyW || k.ArrowUp) f += 1; if (k.KeyS || k.ArrowDown) f -= 1; if (k.KeyD || k.ArrowRight) r += 1; if (k.KeyA || k.ArrowLeft) r -= 1;
+  f += -walk.jy; r += walk.jx;
+  const sp = (k.ShiftLeft || k.ShiftRight ? 4.4 : 2.5) * dt; const sy = Math.sin(walk.yaw), cy = Math.cos(walk.yaw);
+  const dx = (-sy * f + cy * r) * sp, dz = (-cy * f - sy * r) * sp;
+  if (dx && !blocked(walk.x + dx, walk.z)) walk.x += dx; if (dz && !blocked(walk.x, walk.z + dz)) walk.z += dz;
+  cam.position.set(walk.x, EYE, walk.z); cam.rotation.order = 'YXZ'; cam.rotation.set(walk.pitch, walk.yaw, 0);
+}
+function bindWalk() {
+  addEventListener('keydown', e => { if (mode !== 'walk') return; walk.keys[e.code] = true; if (/Arrow|Space/.test(e.code)) e.preventDefault(); });
+  addEventListener('keyup', e => { walk.keys[e.code] = false; });
+  const cv = renderer.domElement; let look = null;
+  cv.addEventListener('pointerdown', e => {
+    downAt = { x: e.clientX, y: e.clientY, t: performance.now() };
+    if (mode === 'walk' && !document.pointerLockElement) { look = { id: e.pointerId, x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (mode !== 'walk') return;
+    if (document.pointerLockElement === cv) { walk.yaw -= e.movementX * .0024; walk.pitch = Math.max(-1.2, Math.min(1.2, walk.pitch - e.movementY * .0024)); return; }
+    if (look && look.id === e.pointerId) { const s = isTouch ? .006 : .004; walk.yaw += (e.clientX - look.x) * s; walk.pitch = Math.max(-1.2, Math.min(1.2, walk.pitch + (e.clientY - look.y) * s)); look.x = e.clientX; look.y = e.clientY; }
+  });
+  cv.addEventListener('pointerup', e => {
+    if (look && look.id === e.pointerId) look = null;
+    if (!downAt) return; const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y);
+    if (moved < 7 && performance.now() - downAt.t < 450) {
+      if (document.pointerLockElement === cv) doPick(0, 0); else { const r = cv.getBoundingClientRect(); doPick((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); }
+    }
+    downAt = null;
+  });
+  cv.addEventListener('dblclick', () => { if (mode === 'walk' && !isTouch) try { const p = cv.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) {} });
+  const joy = $('#joy'), knob = $('#knob'); let jid = null;
+  const jset = e => { const r = joy.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2); const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } walk.jx = x; walk.jy = y; knob.style.transform = `translate(${x * 36}px,${y * 36}px)`; };
+  joy.addEventListener('pointerdown', e => { jid = e.pointerId; joy.setPointerCapture(jid); jset(e); e.stopPropagation(); });
+  joy.addEventListener('pointermove', e => { if (e.pointerId === jid) jset(e); });
+  const jend = e => { if (e.pointerId !== jid) return; jid = null; walk.jx = walk.jy = 0; knob.style.transform = ''; };
+  joy.addEventListener('pointerup', jend); joy.addEventListener('pointercancel', jend);
+}
+let downAt = null;
+
+const ray = new THREE.Raycaster();
+function doPick(nx, ny) {
+  const c = mode === 'plan' ? camO : cam; ray.setFromCamera({ x: nx, y: ny }, c);
+  const hits = ray.intersectObjects(pick, true);
+  if (hits.length) select(hits[0].object.userData.dev); else closeCard();
+}
+function select(d, fly) {
+  if (!d) return;
+  if (selRing) root.remove(selRing);
+  selRing = new THREE.Mesh(new THREE.RingGeometry(.55, .7, 40), new THREE.MeshBasicMaterial({ color: '#e11d74', transparent: true, opacity: .9, side: THREE.DoubleSide, depthWrite: false }));
+  selRing.rotation.x = -Math.PI / 2; selRing.position.set(d.x, .05, d.z); selRing.userData.d = d; root.add(selRing);
+  const cons = cableInfo.filter(ci => ci.from === d || ci.to === d);
+  const tag = d.vlan ? `<span class="badge" style="background:${VLANC[d.vlan]}22;color:${VLANC[d.vlan]}">VLAN ${d.vlan}</span>` : '';
+  $('#card').innerHTML = `<button class="x" onclick="closeCard()">×</button><h3>${d.n}</h3>
+   <div class="meta"><span class="badge">${TYPEN[d.t] || d.t}</span><span class="badge ${d.src}">${SRC[d.src]}</span>${tag}</div>
+   ${d.d ? `<p>${d.d}</p>` : ''}
+   ${cons.length ? `<ul>${cons.slice(0, 8).map(ci => `<li><span>${ci.c.n}</span><b>≈ ${ci.len.toFixed(1)} m</b></li>`).join('')}${cons.length > 8 ? `<li><span>y ${cons.length - 8} conexiones más</span><b></b></li>` : ''}</ul>` : ''}`;
+  $('#card').classList.remove('hidden');
+  if (fly && mode === 'orbit') { flyTo = { t: new THREE.Vector3(d.x, 1, d.z), k: 0 }; }
+  if (fly && mode === 'walk') { walk.x = d.x + 1.5; walk.z = d.z + 1.5; walk.yaw = Math.atan2(1.5, 1.5); if (blocked(walk.x, walk.z)) { walk.x = d.x - 1.3; walk.z = d.z + 1.3; walk.yaw = Math.atan2(-1.3, 1.3); } walk.pitch = -.25; }
+}
+let flyTo = null;
+function closeCard() { $('#card').classList.add('hidden'); if (selRing) { root.remove(selRing); selRing = null; } }
+window.closeCard = closeCard;
+
+const tmp = new THREE.Vector3(); let last = performance.now();
+function loop(now) {
+  requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (!G) return;
+  if (mode === 'walk') moveWalk(dt);
+  else if (mode === 'orbit') { if (flyTo) { flyTo.k += dt * 2; const off = cam.position.clone().sub(ctrl.target); ctrl.target.lerp(flyTo.t, .12); cam.position.copy(ctrl.target).add(off.multiplyScalar(flyTo.k < 1 ? .985 : 1)); if (flyTo.k > 1.2) flyTo = null; } ctrl.update(); }
+  else ctrlO.update();
+  packets.forEach(p => { if (!p.s.visible) return; p.t = (p.t + dt * p.sp / Math.max(p.len, 1)) % 1; const v = p.path.getPointAt(Math.min(p.t, .998)); if (v) p.s.position.copy(v); });
+  pulses.forEach(p => { if (p.pr) { p.t = (p.t + dt * .35) % 1; const s = .05 + p.t * p.r; p.pr.scale.set(s, s, s); p.pr.material.opacity = .55 * (1 - p.t); } });
+  if (selRing) { const s = 1 + .12 * Math.sin(now / 220); selRing.scale.set(s, s, s); }
+  const c = mode === 'plan' ? camO : cam; renderer.render(scene, c); updateLabels(c);
+}
+function updateLabels(c) {
+  const el = $('#viewer'), w = el.clientWidth, h = el.clientHeight;
+  for (const lb of labels) {
+    let show = true;
+    if (lb.dev) show = L.dlabels || (selRing && $('#card') && !$('#card').classList.contains('hidden') && lb.dev === selRing.userData.d);
+    if (show) {
+      tmp.copy(lb.pos); if (mode === 'walk' && lb.room) tmp.y = 2.2;
+      if (mode === 'walk') { const dd = Math.hypot(tmp.x - walk.x, tmp.z - walk.z); if (dd > (lb.dev ? 9 : 16)) show = false; }
+      tmp.project(c); if (tmp.z > 1 || tmp.z < -1 || Math.abs(tmp.x) > 1.1 || Math.abs(tmp.y) > 1.1) show = false;
+    }
+    if (!show) { if (lb.vis !== false) { lb.el.style.display = 'none'; lb.vis = false; } continue; }
+    if (lb.vis !== true) { lb.el.style.display = ''; lb.vis = true; }
+    lb.el.style.left = ((tmp.x + 1) / 2 * w) + 'px'; lb.el.style.top = ((1 - tmp.y) / 2 * h) + 'px';
+  }
+}
+
+function bindUI() {
+  $('#kick').textContent = PAGE.kicker; document.title = PAGE.title;
+  $('#tabs').innerHTML = ZONES.map((z, i) => `<button class="gtab${i === 0 ? ' on' : ''}" data-i="${i}"><i style="background:${z.c}"></i>${z.l}</button>`).join('');
+  $('#tabs').onclick = e => {
+    const b = e.target.closest('.gtab'); if (!b) return;
+    document.querySelectorAll('.gtab').forEach(x => x.classList.remove('on')); b.classList.add('on');
+    const z = ZONES[+b.dataset.i];
+    if (z.room < 0) { autoRot = false; ctrl.autoRotate = false; resetView(); }
+    else goRoom(z.room);
+  };
+  $('#modes').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
+  const LY = [['xray', 'Rayos X', '#64748b'], ['cables', 'Cableado', '#2f6fed'], ['wifi', 'Wi-Fi', '#7c3aed'], ['energy', 'Energía', '#eab308'], ['traffic', 'Tráfico', '#10b981'], ['dlabels', 'Nombres de equipos', '#0f172a']];
+  $('#layers').innerHTML = LY.map(([k, t, c]) => `<button class="chip" data-l="${k}" style="--c:${c}"><i style="background:${c}"></i>${t}</button>`).join('');
+  $('#layers').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; L[b.dataset.l] = !L[b.dataset.l]; applyLayers(); };
+  const PT = [['caso', 'Caso'], ['diseno', 'Diseño'], ['topo', 'Topología'], ['sec', 'Seguridad & QoS'], ['eval', 'Evaluación']];
+  $('#ptabs').innerHTML = PT.map(([k, t]) => `<button data-t="${k}">${t}</button>`).join('');
+  $('#ptabs').onclick = e => { const b = e.target.closest('button'); if (b) { ptab = b.dataset.t; renderPanel(); } };
+  $('#goto').onchange = e => { const v = e.target.value; e.target.selectedIndex = 0; if (v === '__reset') { resetView(); if (mode === 'walk') setMode('walk'); return; } goRoom(+v); };
+  $('#btnComp').onclick = openCompare;
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.modal').classList.remove('on'));
+  document.querySelectorAll('.modal').forEach(m => m.onclick = e => { if (e.target === m) m.classList.remove('on'); });
+}
+function fillGoto() {
+  const rs = G.rooms.map((r, i) => [r, i]).filter(([r]) => r.n && !r.nl);
+  $('#goto').innerHTML = `<option>${mode === 'walk' ? 'Ir a…' : 'Enfocar zona…'}</option><option value="__reset">${mode === 'walk' ? 'Volver a la entrada' : 'Vista completa'}</option>` + rs.map(([r, i]) => `<option value="${i}">${r.n}</option>`).join('');
+}
+function goRoom(i) {
+  const r = G.rooms[i], cx = r.x + r.w / 2, cz = r.z + r.d / 2;
+  autoRot = false; ctrl.autoRotate = false;
+  if (mode === 'walk') { walk.x = cx; walk.z = cz; if (blocked(cx, cz)) walk.x += .5; }
+  else if (mode === 'orbit') { const S = Math.max(r.w, r.d) * 1.45 + 3.5; ctrl.target.set(cx, 0, cz); cam.position.set(cx + S * .38, S * .85, cz + S * .75); ctrl.update(); }
+  else { ctrlO.target.set(cx, 0, cz); camO.position.set(cx, 120, cz); camO.zoom = Math.min(6, Math.max(bounds.w, bounds.d) / Math.max(r.w, r.d) / 1.5); camO.updateProjectionMatrix(); }
+}
+
+function renderPanel() {
+  document.querySelectorAll('#ptabs button').forEach(b => b.classList.toggle('on', b.dataset.t === ptab));
+  const g = G, b = $('#pbody');
+  if (ptab === 'caso') {
+    b.innerHTML = `<h4>Testimonio del cliente</h4><blockquote>${g.testimonio}</blockquote>
+    <h4>Requisitos críticos resueltos</h4><ol class="reqlist">${g.eval.req.map(r => `<li>${r.r}</li>`).join('')}</ol>
+    <h4>Cómo explorar el modelo 3D</h4><ul class="blist m">
+      <li><b>Maqueta:</b> gira el colegio completo o usa los botones de VLAN arriba para enfocar cada zona. Toca cualquier equipo para ver su ficha y cables.</li>
+      <li><b>Planta:</b> vista técnica superior como plano de cableado estructurado.</li>
+      <li><b>Recorrido:</b> camina por los pasillos y aulas con <b>W A S D</b>. Activa <b>Rayos X</b> para ver los cables Cat 6 y PoE+ a través de las paredes.</li></ul>`;
+  } else if (ptab === 'diseno') {
+    const cnt = t => g.devices.filter(d => t.includes(d.t)).length;
+    const data = cableInfo.filter(c => c.k !== 'energia' && c.k !== 'radio');
+    const tot = data.reduce((s, c) => s + c.len, 0);
+    const mx = data.reduce((a, c) => c.len > (a ? a.len : 0) ? c : a, null);
+    const groups = {}; g.devices.forEach(d => (groups[d.t] = groups[d.t] || []).push(d));
+    const order = ['fpole', 'starlink', 'satellite', 'onu', 'firewall', 'switch', 'rack', 'portal', 'mesh', 'ups', 'generator', 'pc', 'laptop', 'tablet', 'movil', 'printer', 'phone', 'tv', 'ac'];
+    b.innerHTML = `<div class="stats">
+      <div class="stat"><b>${g.rooms.length}</b><span>ambientes modelados</span></div>
+      <div class="stat"><b>${cnt(['pc'])}</b><span>PCs cableadas (6 Dir + 20 Lab)</span></div>
+      <div class="stat"><b>${cnt(['switch', 'rack', 'portal', 'mesh', 'onu', 'firewall'])}</b><span>equipos de red y servidores</span></div>
+      <div class="stat"><b>${g.wifi.length}</b><span>zonas Wi-Fi 6 PoE+</span></div>
+      <div class="stat w"><b>≈ ${Math.round(tot)} m</b><span>cable de datos Cat 6 · tramo más largo: ${mx ? mx.c.n + ' (' + mx.len.toFixed(1) + ' m — cumple norma < 90 m)' : '—'}</span></div></div>
+    <h4>Ficha técnica de la solución</h4>
+    <table class="ficha kv">${g.ficha.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>
+    <h4>Leyenda de VLANs y medios</h4><div class="leg">
+      <span><i style="background:${CK.wan}"></i>Dual WAN (Fibra / Starlink)</span><span><i style="background:${CK.energia}"></i>Respaldo UPS + Planta</span>
+      ${g.vlans.map(([v, t]) => `<span><i style="background:${VLANC[v]}"></i>${t.split(' (')[0]}</span>`).join('')}
+      <span><i style="background:repeating-linear-gradient(90deg,#3b82f6 0 5px,transparent 5px 8px)"></i>Enlace Wi-Fi 6</span>
+      <span><i style="background:#7c3aed;opacity:.5;height:10px;border-radius:50%"></i>Cobertura Wi-Fi</span></div>
+    <h4>Inventario completo (toca un equipo para ubicarlo)</h4>
+    <ul class="inv">${order.filter(t => groups[t]).flatMap(t => groups[t]).map(d => `<li data-id="${d.id}"><span class="ic" style="background:${devColor(d)}">${TYPEA[d.t]}</span><span class="nm">${d.n}<small>${TYPEN[d.t]}${d.vlan ? ' · VLAN ' + d.vlan : ''}</small></span><span class="badge ${d.src}">${SRC[d.src]}</span></li>`).join('')}</ul>`;
+    b.querySelectorAll('.inv li').forEach(li => li.onclick = () => { const d = g.devices.find(x => x.id === li.dataset.id); select(d, true); if (innerWidth < 980) $('#viewer').scrollIntoView({ behavior: 'smooth' }); });
+  } else if (ptab === 'topo') {
+    b.innerHTML = `<h4>Topología lógica segmentada (802.1Q)</h4><div class="topo">${topoSVG(g.topo)}</div>
+    <div class="note ok">${g.topo.note}</div>
+    <div class="leg" style="margin-top:14px">
+      <span><i style="background:${CK.wan}"></i>Dual WAN (Fibra + Starlink)</span>
+      <span><i style="background:#ca8a04"></i>Energía UPS + Planta</span>
+      ${g.vlans.map(([v, t]) => `<span><i style="background:${VLANC[v]}"></i>${t.split(' (')[0]}</span>`).join('')}
+      <span><i style="background:repeating-linear-gradient(90deg,#3b82f6 0 4px,transparent 4px 7px)"></i>Wi-Fi 6 (AP PoE+)</span></div>`;
+  } else if (ptab === 'sec') {
+    b.innerHTML = `<h4>Plan de VLANs y Direccionamiento IP (VLSM)</h4>
+    <table class="ficha"><thead><tr><th>VLAN</th><th>Subred / Gateway</th><th>Conectividad</th></tr></thead><tbody>
+      ${g.vlanTable.map(v => `<tr><td><span class="badge" style="background:${(VLANC[v.v] || '#475569')}22;color:${VLANC[v.v] || '#334155'}">VLAN ${v.v}</span><br><small style="font-weight:600;color:var(--ink2)">${v.name}</small></td><td><b>${v.net}</b><br><small>GW: ${v.gw}</small></td><td><small>${v.conn}</small></td></tr>`).join('')}
+    </tbody></table>
+    <h4>Reglas de Firewall / ACL (Cero acceso a Notas y Dirección)</h4>
+    <table class="ficha"><thead><tr><th>Origen → Destino</th><th>Acción</th></tr></thead><tbody>
+      ${g.acls.map(a => `<tr><td><b>${a.o}</b> → ${a.d}<br><small style="color:var(--ink2)">${a.s} · ${a.n}</small></td><td><span class="badge ${a.a === 'PERMIT' ? 'ok' : 'deny'}">${a.a === 'PERMIT' ? 'PERMITIR' : 'DENEGAR'}</span></td></tr>`).join('')}
+    </tbody></table>
+    <h4>Política QoS y Traffic Shaping (Fin de la lentitud)</h4>
+    <div class="qos-bar">${g.qos.map(q => `<div class="qos-row"><div class="qos-hd"><span>${q.name}</span><span>${q.pct} %</span></div><div class="qos-track"><div class="qos-fill" style="width:${q.pct}%;background:${q.col}"></div></div><small style="color:var(--ink2);font-size:11.5px">${q.bw} — ${q.note}</small></div>`).join('')}</div>`;
+  } else if (ptab === 'eval') {
+    const e = g.eval;
+    b.innerHTML = `<h4>Requisitos del cliente vs. solución Maandrake</h4>${e.req.map(r => `<div class="req"><div class="h"><span>${r.r}</span><span class="st ${r.s}">${STN[r.s]}</span></div><p>${r.c}</p></div>`).join('')}
+    <h4>Fortalezas técnicas del diseño</h4><ul class="blist f">${e.fort.map(x => `<li>${x}</li>`).join('')}</ul>
+    <h4>Proyección y mejoras futuras</h4><ul class="blist m">${e.mej.map(x => `<li>${x}</li>`).join('')}</ul>
+    <h4>Preguntas clave para la defensa (con respuesta)</h4><ul class="blist q">${e.preg.map(x => `<li>${x}</li>`).join('')}</ul>
+    <button class="copy" id="btnCopy">Copiar ficha y respuestas de defensa</button>`;
+    $('#btnCopy').onclick = copyFeedback;
+  }
+}
+
+function topoSVG(t) {
+  const N = {}; t.nodes.forEach(n => N[n.id] = n); const W = 400, Hh = t.h || 390;
+  const tc = { cloud: '#7c3aed', rack: '#0891b2', switch: '#0f766e', router: '#2563eb', ap: '#2563eb', pc: '#475569', user: '#64748b', power: '#ca8a04', onu: '#7c3aed', firewall: '#dc2626', portal: '#059669' };
+  let s = `<svg viewBox="0 0 ${W} ${Hh}" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">`;
+  t.links.forEach(([a, b, k, dash, hot, v]) => {
+    const A = N[a], B = N[b]; let col = v ? VLANC[v] : k === 'wan' ? CK.wan : k === 'power' ? '#ca8a04' : k === 'wifi' ? '#3b82f6' : '#64748b';
+    const da = (dash || k === 'wifi' || k === 'power') ? 'stroke-dasharray="5 4"' : '';
+    s += `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${col}" stroke-width="${k === 'wan' ? 2.6 : 2}" ${da} stroke-linecap="round"/>`;
+  });
+  t.nodes.forEach(n => {
+    const col = n.v ? VLANC[n.v] : (tc[n.t] || '#475569');
+    const w = Math.max(66, n.l.length * 6.0 + 18), h = 26;
+    s += `<g><rect x="${n.x - w / 2}" y="${n.y - h / 2}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="${col}" stroke-width="1.6"/>
+      <rect x="${n.x - w / 2}" y="${n.y - h / 2}" width="5" height="${h}" rx="2" fill="${col}"/>
+      <text x="${n.x + 2}" y="${n.y + 4}" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle">${n.l}</text></g>`;
+  });
+  return s + '</svg>';
+}
+
+function copyFeedback() {
+  const g = G, e = g.eval;
+  const txt = `${g.nombre} · ${g.giro}\n\nRequisitos resueltos (5/5):\n${e.req.map(r => `- ${r.r}: ${STN[r.s]}. ${r.c}`).join('\n')}\n\nFortalezas:\n${e.fort.map(x => '- ' + x).join('\n')}\n\nPreguntas de defensa:\n${e.preg.map(x => '- ' + x).join('\n')}`;
+  const done = () => toast('Resumen técnico copiado al portapapeles');
+  try { navigator.clipboard.writeText(txt).then(done); } catch (x) { toast('Copiado'); }
+}
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2000); }
+
+function openCompare() {
+  $('#compBody').innerHTML = `<h3>Matriz de Evaluación Integral · Unidad Educativa Maandrake</h3>
+  <div class="sub">Verificación punto por punto frente a los 8 criterios técnicos del proyecto de Comunicaciones.</div>
+  <table class="cmp"><thead><tr><th>Criterio Evaluado</th><th>Estado</th><th>Cómo se resolvió en Maandrake</th></tr></thead><tbody>
+  ${COMP_CRIT.map(([k, t, desc]) => `<tr><td><b>${t}</b></td><td style="white-space:nowrap"><span class="dot d2"></span><b>Resuelto</b></td><td>${desc}</td></tr>`).join('')}
+  </tbody></table>
+  <div class="note ok" style="margin-top:14px"><b>Puntaje de cumplimiento: 8 / 8 criterios resueltos (100 %) · 5 / 5 requisitos del cliente cumplidos.</b> Incluye doble salida a Internet (Fibra + Starlink), respaldo eléctrico sin microcortes (UPS 3 kVA + Planta), 6 VLANs con ACLs explícitas y QoS con Traffic Shaping.</div>`;
+  $('#mComp').classList.add('on');
+}
+
+function startApp() {
+  $('#gnum').textContent = MAANDRAKE.badge;
+  $('#gname').textContent = MAANDRAKE.nombre;
+  $('#ggiro').textContent = MAANDRAKE.giro;
+  init();
+  build(MAANDRAKE);
+  renderPanel();
+}
+startApp();
+</script>
+</body>
+</html>

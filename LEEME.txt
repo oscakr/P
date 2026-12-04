@@ -1,0 +1,15 @@
+UNIDAD EDUCATIVA MAANDRAKE · Diseño Integral de Red 3D
+=======================================================
+
+Publicar en Netlify (2 minutos):
+1. Entra a https://app.netlify.com/drop
+2. Arrastra esta carpeta completa ("unidad-educativa-maandrake") a la página.
+3. Netlify genera tu enlace público en segundos.
+
+Contenido:
+- index.html        Aplicación web 3D completa (maqueta interactiva, 20 PCs de laboratorio,
+                    6 PCs de Dirección, 10 dispositivos docentes, Biblioteca Wi-Fi, MDF con
+                    Firewall NGFW, Dual WAN Fibra+Starlink, UPS+Planta, Topología, ACLs y QoS).
+- js/               Librerías Three.js y OrbitControls locales (funciona 100 % sin internet).
+
+También funciona abriendo index.html directamente con doble clic en cualquier navegador.
